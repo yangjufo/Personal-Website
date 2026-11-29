@@ -16,12 +16,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from myblog.feeds import AllPostRssFeed
+from myblog.views import SearchView
 from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('all/rss/', AllPostRssFeed(), name='rss'),
-    path('search/', include('haystack.urls')),
+    path('search/', SearchView.as_view(), name='search'),
     path('about/', views.about, name='about'),
     path('', views.index, name='index'),
     path('projects/', include("myprojects.urls")),

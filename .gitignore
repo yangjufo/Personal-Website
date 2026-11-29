@@ -1,8 +1,11 @@
 __pycache__/
+*.pyc
 .idea/
 .vscode/
 env/
+venv/
+.env
+*.sqlite3
 db.sqlite3
 /static/
-0*.py
-/migrations
+whoosh_index/

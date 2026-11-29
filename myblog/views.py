@@ -1,4 +1,5 @@
 import markdown
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils.text import slugify
 from django.views.generic import ListView, DetailView
@@ -126,3 +127,25 @@ class TagView(IndexView):
         tag = get_object_or_404(Tag, pk=self.kwargs.get('pk'))
         self.title = tag.name + ' | Jian Yang'
         return super(TagView, self).get_queryset().filter(tags=tag)
+
+
+class SearchView(ListView):
+    model = Post
+    template_name = 'search/search.html'
+    context_object_name = 'post_list'
+    paginate_by = 10
+
+    def get_queryset(self):
+        q = self.request.GET.get('q', '').strip()
+        if not q:
+            return Post.objects.none()
+        return (
+            Post.objects.select_related('category', 'author')
+            .filter(Q(title__icontains=q) | Q(body__icontains=q))
+            .distinct()
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['query'] = self.request.GET.get('q', '').strip()
+        return context

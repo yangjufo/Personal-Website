@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+.idea
+.vscode
+__pycache__
+*.pyc
+*.pyo
+*.sqlite3
+.env
+env/
+venv/
+static/
+whoosh_index/
+README/
+*.md
+deploy.sh

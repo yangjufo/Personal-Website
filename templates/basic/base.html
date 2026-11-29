@@ -54,7 +54,7 @@
                                 <li class="cl-effect-11"><a href="{% url 'about' %}" data-hover="About">About</a></li>
                             </ul>
                             <div id="search-form-full" class="search-form-full">
-                                <form role="search" method="get" id="searchform" action="{% url 'haystack_search' %}">
+                                <form role="search" method="get" id="searchform" action="{% url 'search' %}">
                                     <input type="search" name="q" placeholder="Search" required>
                                     <button type="submit"><span class="ion-ios-search-strong"></span></button>
                                 </form>
@@ -90,7 +90,7 @@
             <div id="header-search-box">
                 <a id="search-menu" href="#"><span id="search-icon" class="ion-ios-search-strong"></span></a>
                 <div id="search-form" class="search-form">
-                    <form role="search" method="get" id="searchform" action="{% url 'haystack_search' %}">
+                    <form role="search" method="get" id="searchform" action="{% url 'search' %}">
                         <input type="search" name="q" placeholder="Search" required>
                         <button type="submit"><span class="ion-ios-search-strong"></span></button>
                     </form>
