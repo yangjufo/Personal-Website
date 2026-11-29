@@ -42,6 +42,7 @@ jobs:
       - name: Run migrations, system checks, and tests
         env:
           DJANGO_DEBUG: "True"
+          DJANGO_SECRET_KEY: "ci-test-secret-key"
         run: |
           python manage.py makemigrations myblog myprojects --noinput
           python manage.py migrate --noinput
@@ -103,8 +104,9 @@ jobs:
             --max-instances=3
           env_vars: |
             DJANGO_DEBUG=False
-            DJANGO_SECRET_KEY=${{ secrets.DJANGO_SECRET_KEY }}
-            DATABASE_URL=${{ secrets.DATABASE_URL }}
+          secrets: |
+            DJANGO_SECRET_KEY=personal-website-django-secret-key:latest
+            DATABASE_URL=personal-website-database-url:latest
 
       - name: Show deployed URL
         run: echo "Deployed to ${{ steps.deploy.outputs.url }}"
