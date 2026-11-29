@@ -1,79 +1,146 @@
-# Deploying Personal-Website to GCP Cloud Run + Neon PostgreSQL
+# Deploying Personal-Website to GCP Cloud Run + Neon via GitHub Actions
 
-This guide walks through deploying the site to **GCP Cloud Run** (serverless containers, free tier) with **Neon** (free managed PostgreSQL), automatic **GitHub CI/CD**, and custom domain HTTPS (`jianyang995.com` / `www.jianyang995.com`).
+This project deploys to **GCP Cloud Run** (serverless, free tier) with **Neon** (free managed PostgreSQL) via **GitHub Actions** (`.github/workflows/deploy.yml`).
+
+Every push to `master`:
+1. Runs Django checks, migrations check, `collectstatic`, and tests (`check` job).
+2. Builds the Docker image on GitHub Actions (with GHA layer caching), pushes to Artifact Registry, and deploys to Cloud Run (`deploy` job).
 
 ---
 
 ## Step 1: Create a Free Neon PostgreSQL Database
 
 1. Sign in at <https://neon.tech> and create a new project (e.g. `personal-website`).
-2. Choose a region close to your Cloud Run region for lowest latency:
-   - Recommended pairing: **Neon `AWS US West 2 (Oregon)`** + **Cloud Run `us-west1 (Oregon)`**
-   - Or: **Neon `AWS US East 1 (N. Virginia)`** + **Cloud Run `us-east1 (South Carolina)`**
-3. On the Neon dashboard, click **Connect** and copy the **Connection string** (pooled connection URL is fine), e.g.:
+2. Recommended region pairing for low latency:
+   - **Neon `AWS US West 2 (Oregon)`** + **Cloud Run `us-west1 (Oregon)`**
+3. Copy the Neon **Connection string** (pooled URL works fine):
    ```text
    postgresql://neondb_owner:xxxx@ep-xxxx-pooler.us-west-2.aws.neon.tech/neondb?sslmode=require
    ```
 
 ---
 
-## Step 2: Push Code to GitHub
+## Step 2: One-Time GCP Setup (Artifact Registry + GitHub OIDC / WIF)
 
-Commit and push the updated repo (including `Dockerfile`, `docker/entrypoint.sh`, `requirements.txt`, and `mysite/settings.py`) to `master`:
+> If you already have a GCP Workload Identity Pool & Provider from another GitHub Actions project, you can reuse them and only create the Artifact Registry repo + grant IAM roles (or reuse your existing Service Account).
+
+Run these commands once (in Cloud Shell or local `gcloud`):
+
+```bash
+export PROJECT_ID="your-gcp-project-id"
+export REGION="us-west1"
+export GITHUB_REPO="yangjufo/Personal-Website"
+export SA_NAME="github-cloudrun-deployer"
+export POOL_NAME="github-pool"
+export PROVIDER_NAME="github-provider"
+
+gcloud config set project "${PROJECT_ID}"
+
+# 1. Enable required APIs
+gcloud services enable \
+  run.googleapis.com \
+  artifactregistry.googleapis.com \
+  iamcredentials.googleapis.com
+
+# 2. Create Artifact Registry repository (Docker)
+gcloud artifacts repositories create personal-website \
+  --repository-format=docker \
+  --location="${REGION}" \
+  --description="Personal Website Docker images"
+
+# 3. Create Service Account & grant minimal deploy roles
+gcloud iam service-accounts create "${SA_NAME}" \
+  --display-name="GitHub Actions Cloud Run Deployer"
+
+SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+
+for ROLE in \
+  roles/run.admin \
+  roles/artifactregistry.writer \
+  roles/iam.serviceAccountUser; do
+  gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+    --member="serviceAccount:${SA_EMAIL}" \
+    --role="${ROLE}"
+done
+
+# 4. Set up Workload Identity Federation (keyless GitHub OIDC)
+gcloud iam workload-identity-pools create "${POOL_NAME}" \
+  --location="global" \
+  --display-name="GitHub Actions Pool"
+
+gcloud iam workload-identity-pools providers create-oidc "${PROVIDER_NAME}" \
+  --location="global" \
+  --workload-identity-pool="${POOL_NAME}" \
+  --display-name="GitHub Provider" \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.actor=assertion.actor,attribute.repository=assertion.repository" \
+  --attribute-condition="assertion.repository=='${GITHUB_REPO}'"
+
+PROJECT_NUMBER=$(gcloud projects describe "${PROJECT_ID}" --format="value(projectNumber)")
+
+gcloud iam service-accounts add-iam-policy-binding "${SA_EMAIL}" \
+  --role="roles/iam.workloadIdentityUser" \
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL_NAME}/attribute.repository/${GITHUB_REPO}"
+
+# 5. Print values to paste into GitHub Secrets
+echo "GCP_PROJECT_ID=${PROJECT_ID}"
+echo "GCP_SERVICE_ACCOUNT=${SA_EMAIL}"
+echo "GCP_WIF_PROVIDER=projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL_NAME}/providers/${PROVIDER_NAME}"
+```
+
+*(If your other site uses a Service Account JSON key `GCP_SA_KEY` instead of WIF, see the commented `credentials_json` line in `.github/workflows/deploy.yml`.)*
+
+---
+
+## Step 3: Add GitHub Repository Secrets
+
+In GitHub -> **Settings -> Secrets and variables -> Actions -> New repository secret**, add:
+
+| Secret Name | Value |
+| :--- | :--- |
+| `GCP_PROJECT_ID` | Your GCP Project ID |
+| `GCP_SERVICE_ACCOUNT` | `github-cloudrun-deployer@<PROJECT_ID>.iam.gserviceaccount.com` |
+| `GCP_WIF_PROVIDER` | Output from Step 2 (`projects/.../providers/github-provider`) |
+| `DATABASE_URL` | Your Neon PostgreSQL connection string from Step 1 |
+| `DJANGO_SECRET_KEY` | Random 50+ char string (`python3 -c 'import secrets; print(secrets.token_urlsafe(50))'`) |
+
+---
+
+## Step 4: Push to GitHub to Trigger First Deployment
 
 ```bash
 git add .
-git commit -m "Migrate to GCP Cloud Run + Neon PostgreSQL"
+git commit -m "Migrate to GCP Cloud Run + Neon with GitHub Actions CI/CD"
 git push origin master
 ```
 
----
-
-## Step 3: Create Cloud Run Service with Native GitHub CI/CD
-
-1. Open **GCP Console -> Cloud Run -> Create service** (enable the Cloud Run & Cloud Build APIs if prompted).
-2. Select **Continuously deploy from a repository (source or function)** -> click **Set up with Cloud Build**:
-   - Provider: **GitHub** (authorize and select `yangjufo/Personal-Website`)
-   - Branch: `^master$`
-   - Build Type: **Dockerfile** (Source location: `/Dockerfile`)
-3. Service settings:
-   - **Service name**: `personal-website`
-   - **Region**: `us-west1` (Tier-1 free pricing + supports custom domain mappings)
-   - **Authentication**: **Allow unauthenticated invocations**
-   - **Container, Networking, Security -> Resources**:
-     - Memory: `512 MiB`, CPU: `1`
-     - Min instances: `0`, Max instances: `3`
-4. **Variables & Secrets -> Environment Variables** (add these):
-   - `DJANGO_SECRET_KEY`: generate a random 50+ char string (e.g. `python3 -c 'import secrets; print(secrets.token_urlsafe(50))'`)
-   - `DJANGO_DEBUG`: `False`
-   - `DATABASE_URL`: paste your Neon connection string from Step 1
-   - *(One-time, for creating your first admin account)*:
-     - `DJANGO_SUPERUSER_USERNAME`: e.g. `admin`
-     - `DJANGO_SUPERUSER_EMAIL`: e.g. `yangjufo@gmail.com`
-     - `DJANGO_SUPERUSER_PASSWORD`: your strong initial password
-5. Click **Create**. Cloud Build will build the Docker image and deploy it automatically.
-   - Open the generated `https://personal-website-xxxx.a.run.app/` URL and verify `/admin/` login works!
-   - **Important**: After logging into `/admin/` once, remove the three `DJANGO_SUPERUSER_*` environment variables in Cloud Run (**Edit & Deploy New Revision**).
-
-From now on, **every `git push` to `master` automatically triggers Cloud Build and deploys a new revision with zero downtime**.
+Watch the **Actions** tab on GitHub — once `check` passes, `deploy` builds the image and deploys to Cloud Run automatically, printing your live `https://personal-website-xxxx.a.run.app` URL.
 
 ---
 
-## Step 4: Bind Custom Domain (`jianyang995.com` & `www.jianyang995.com`)
+## Step 5: Create Your Initial Django Admin Superuser
 
-1. In **GCP Console -> Cloud Run -> Manage Custom Domains -> Add Mapping**:
-   - Select service `personal-website`
-   - First verify ownership of `jianyang995.com` (Google Search Console TXT record if not already verified).
-   - Add mapping for **`www.jianyang995.com`** -> Cloud Run will display a `CNAME` record (`ghs.googlehosted.com.`).
-   - Add mapping for **`jianyang995.com`** -> Cloud Run will display `A` and `AAAA` records.
-2. Add those DNS records at your domain registrar.
-3. Wait 5–30 minutes for DNS propagation; Cloud Run automatically provisions and renews free HTTPS certificates for both domains.
+Choose either method:
+
+- **Option A (Fastest — from your local machine)**:
+  ```bash
+  # With a local venv that has requirements.txt installed:
+  DATABASE_URL="<your-neon-connection-string>" python manage.py createsuperuser
+  ```
+- **Option B (Via Cloud Run Console, no local venv needed)**:
+  1. In **Cloud Run -> `personal-website` -> Edit & Deploy New Revision**, temporarily add `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, and `DJANGO_SUPERUSER_PASSWORD`.
+  2. Wait for the revision to start, verify login at `/admin/`, then remove those three env vars.
 
 ---
 
-## Step 5 (Optional): Keep Artifact Registry Within the Free Tier
+## Step 6: Bind Custom Domain (`jianyang995.com` & `www.jianyang995.com`)
 
-Each push creates a new Docker image in GCP Artifact Registry (0.5 GB free/month). Set an automatic cleanup policy so old images are pruned:
-1. Open **GCP Console -> Artifact Registry -> Repositories -> `cloud-run-source-deploy`**.
-2. Click **Edit repository -> Cleanup policies -> Add cleanup policy**:
-   - Keep most recent versions: **Keep count = `2`** (deletes older images automatically).
+1. Open **GCP Console -> Cloud Run -> Manage Custom Domains -> Add Mapping**.
+2. Map **`www.jianyang995.com`** (`CNAME` -> `ghs.googlehosted.com.`) and **`jianyang995.com`** (`A`/`AAAA` records shown by GCP) at your DNS registrar.
+3. Cloud Run automatically issues and renews free HTTPS certificates once DNS propagates.
+
+---
+
+## Step 7 (Optional): Keep Artifact Registry Free
+
+In **GCP Console -> Artifact Registry -> `personal-website` -> Edit repository -> Cleanup policies**, add a policy to **Keep most recent versions = `2`** so old Docker images stay well within the 0.5 GB free tier.
