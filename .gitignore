@@ -5,7 +5,4 @@ __pycache__/
 env/
 venv/
 .env
-*.sqlite3
-db.sqlite3
-/static/
-whoosh_index/
+dist/

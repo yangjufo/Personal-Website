@@ -1,7 +1,4 @@
-Django>=5.2,<5.3
+Jinja2>=3.1,<4.0
 Markdown>=3.7,<4.0
 Pygments>=2.18
-dj-database-url>=2.2,<3.0
-psycopg[binary]>=3.2,<4.0
-whitenoise>=6.7,<7.0
-tzdata
+PyYAML>=6.0,<7.0

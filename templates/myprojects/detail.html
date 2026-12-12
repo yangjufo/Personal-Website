@@ -1,45 +1,38 @@
-<head>
-    <style>
-        .source-code,
-        .demo-link {
-            text-decoration: underline;
-        }
-    </style>
-</head>
 {% extends 'myprojects/base.html' %}
-{% block title %}
-{{ project.title }}
-{% endblock title %}
+{% block title %}{{ project.title }} | Jian Yang{% endblock %}
 {% block main %}
-<article class="project project-{{ project.pk }}">
+<article class="project project-{{ project.slug }}">
     <header class="entry-header">
         <h1 class="entry-title">{{ project.title }}</h1>
         <div class="entry-meta">
-            <span class="project-category"><a href="{% url 'myprojects:category' project.category.pk %}">{{ project.category.name }}</a></span>
-            <span class="project-date"><a href="{% url 'myprojects:archives' project.created_time.year %}"><time
-                        class="entry-date" datetime="{{ project.created_time }}">{{ project.created_time|date:'F' }}, {{ project.created_time.year }}, </time></a></span>
-            <!--<span class="project-author"><a href="#">Jian Yang</a></span>-->
-            <span class="views-count"><a href="#">{{ project.views }} Read</a></span>
+            <span class="project-category"><a href="{{ url('/projects/category/' ~ project.category.slug ~ '/') }}">{{ project.category.name }}</a></span>
+            <span class="project-date"><a href="{{ url('/projects/archives/' ~ project.created_time.year ~ '/') }}"><time class="entry-date" datetime="{{ project.date_iso }}">{{ project.month_name }}, {{ project.created_time.year }}</time></a></span>
+            {% if project.source or project.demo %}
             <br>
-            <span><a class="source-code" href="{{ project.source }}">Source Code</a></span>
-            <span style="padding-left: 20px"><a class="demo-link" href={{ project.demo }}>Demo Link</a></span>
+            {% if project.source %}<span><a class="source-code" href="{{ project.source }}">Source Code</a></span>{% endif %}
+            {% if project.demo %}<span {% if project.source %}style="padding-left: 20px"{% endif %}><a class="demo-link" href="{{ project.demo }}">Demo Link</a></span>{% endif %}
+            {% endif %}
         </div>
     </header>
     <div class="entry-content clearfix">
+        {% if project.tags %}
         <div class="widget-tag-cloud">
             <ul>
-                {% for tag in project.tags.all %}
-                <li><a href="{% url 'myprojects:tag' tag.pk %}">{{ tag.name }}</a></li>
+                {% for tag in project.tags %}
+                <li><a href="{{ url('/projects/tag/' ~ tag.slug ~ '/') }}">{{ tag.name }}</a></li>
                 {% endfor %}
             </ul>
         </div>
+        {% endif %}
         {{ project.body|safe }}
     </div>
 </article>
-{% endblock main %}
+{% endblock %}
 {% block toc %}
+{% if project.toc %}
 <div class="widget widget-content">
     <h3 class="widget-title">Catalog</h3>
     {{ project.toc|safe }}
 </div>
-{% endblock toc %}
+{% endif %}
+{% endblock %}

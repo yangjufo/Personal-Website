@@ -1,33 +1,33 @@
 {% extends 'myblog/base.html' %}
-{% block title %}
-{{ post.title }}
-{% endblock title%}
+{% block title %}{{ post.title }} | Jian Yang{% endblock %}
 {% block main %}
-<article class="post post-{{ post.pk }}">
+<article class="post post-{{ post.slug }}">
     <header class="entry-header">
         <h1 class="entry-title">{{ post.title }}</h1>
         <div class="entry-meta">
-            <span class="post-category"><a href="{% url 'myblog:category' post.category.pk %}">{{ post.category.name }}</a></span>
-            <span class="post-date"><a href="#"><time class="entry-date" datetime="{{ post.created_time }}">{{ post.created_time }}</time></a></span>
-            <!--<span class="post-author"><a href="#">追梦人物</a></span>-->
-            <span class="views-count"><a href="#">{{ post.views }} Read</a></span>
+            <span class="post-category"><a href="{{ url('/blog/category/' ~ post.category.slug ~ '/') }}">{{ post.category.name }}</a></span>
+            <span class="post-date"><a href="{{ url('/blog/archives/' ~ post.created_time.year ~ '/' ~ post.created_time.month ~ '/') }}"><time class="entry-date" datetime="{{ post.date_iso }}">{{ post.date_display }}</time></a></span>
         </div>
     </header>
     <div class="entry-content clearfix">
+        {% if post.tags %}
         <div class="widget-tag-cloud">
             <ul>
-                {% for tag in post.tags.all %}
-                <li><a href="{% url 'myblog:tag' tag.pk %}">{{ tag.name }}</a></li>
+                {% for tag in post.tags %}
+                <li><a href="{{ url('/blog/tag/' ~ tag.slug ~ '/') }}">{{ tag.name }}</a></li>
                 {% endfor %}
             </ul>
         </div>
+        {% endif %}
         {{ post.body|safe }}
     </div>
 </article>
-{% endblock main %}
+{% endblock %}
 {% block toc %}
+{% if post.toc %}
 <div class="widget widget-content">
     <h3 class="widget-title">Catalog</h3>
     {{ post.toc|safe }}
 </div>
-{% endblock toc %}
+{% endif %}
+{% endblock %}

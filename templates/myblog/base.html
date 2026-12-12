@@ -1,86 +1,76 @@
-<head>
-    <style>
-        span.highlighted {
-            color: red;
-        }
-    </style>
-</head>
-
 {% extends 'basic/base.html' %}
-{% load myblog_tags %}
-{% block title %}
-    Blog | Jian Yang
-{% endblock title%}
-{% block main-body %}
+{% block title %}Blog | Jian Yang{% endblock %}
+{% block style %}
+<style>
+    span.highlighted {
+        color: red;
+    }
+</style>
+{% endblock %}
+{% block main_body %}
     <div class="content-body">
         <div class="container">
             <div class="row">
                 <main class="col-md-8">
-                    {% block main %}
-                    {% endblock main %}
+                    {% block main %}{% endblock %}
                 </main>
                 <aside class="col-md-4">
-                    {% block toc %}
-                    {% endblock toc %}
+                    {% block toc %}{% endblock %}
                     <div class="widget widget-recent-posts">
                         <h3 class="widget-title">Latest</h3>
-                        {% get_recent_posts as recent_post_list %}
                         <ul>
-                            {% for post in recent_post_list %}
+                            {% for post in recent_posts %}
                             <li>
-                                <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                                <a href="{{ post.url }}">{{ post.title }}</a>
                             </li>
-                            {% empty %}
-                            No post!
+                            {% else %}
+                            <li>No post!</li>
                             {% endfor %}
                         </ul>
                     </div>
                     <div class="widget widget-archives">
                         <h3 class="widget-title">Archives</h3>
-                        {% archives as date_list %}
                         <ul>
-                            {% for a_date in date_list %}
+                            {% for archive in blog_archives %}
                             <li>
-                                <a href="{% url 'myblog:archives' a_date.year a_date.month %}">{{ a_date|date:'F' }}, {{ a_date.year }}</a>
+                                <a href="{{ archive.url }}">{{ archive.label }}</a>
                             </li>
-                            {% empty %}
-                            No archive!
+                            {% else %}
+                            <li>No archive!</li>
                             {% endfor %}
                         </ul>
                     </div>
 
                     <div class="widget widget-category">
                         <h3 class="widget-title">Categories</h3>
-                        {% get_categories as category_list %}
                         <ul>
-                            {% for category in category_list %}
+                            {% for category in blog_categories %}
                             <li>
-                                    <a href="{% url 'myblog:category' category.pk %}">{{ category.name }}<span class="post-count"> ({{ category.num_posts }})</span></a>
+                                <a href="{{ category.url }}">{{ category.name }}<span class="post-count"> ({{ category.count }})</span></a>
                             </li>
-                            {% empty %}
-                            No category!
+                            {% else %}
+                            <li>No category!</li>
                             {% endfor %}
                         </ul>
                     </div>
 
                     <div class="widget widget-tag-cloud">
                         <h3 class="widget-title">Tags</h3>
-                        {% get_tags as tag_list %}
                         <ul>
-                            {% for tag in tag_list %}
+                            {% for tag in blog_tags %}
                             <li>
-                                <a href="{% url 'myblog:tag' tag.pk %}">{{ tag.name }}</a>
+                                <a href="{{ tag.url }}">{{ tag.name }}</a>
                             </li>
-                            {% empty %}
-                            No tag!
+                            {% else %}
+                            <li>No tag!</li>
                             {% endfor %}
                         </ul>
                     </div>
                     <div class="rss">
-                        <a href="{% url 'rss' %}"><span class="ion-social-rss-outline"></span>Subscription</a>
+                        <a href="{{ url('/rss.xml') }}"><span class="ion-social-rss-outline"></span>Subscription</a>
                     </div>
                     <div class="widget widget-follow-me">
-                        <h3 class="widget-title"><a href="{% url 'about' %}">Follow me</a></h3>
+                        <h3 class="widget-title"><a href="{{ url('/about/') }}">Follow me</a></h3>
                         <ul class="social" style="float: left;">
                             <li class="email" title="yangjufo@gmail.com"><a href="mailto:yangjufo@gmail.com" target="_top"><span class="ion-email"></span></a></li>
                             <li class="github" title="https://github.com/yangjufo"><a href="https://github.com/yangjufo"><span class="ion-social-github"></span></a></li>
@@ -92,4 +82,4 @@
             </div>
         </div>
     </div>
-{% endblock main-body %}
+{% endblock %}

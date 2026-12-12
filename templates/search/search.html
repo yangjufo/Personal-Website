@@ -1,54 +1,84 @@
 {% extends 'myblog/base.html' %}
-{% load myblog_tags %}
+{% block title %}{{ title }}{% endblock %}
 {% block main %}
-{% if query %}
-{% for post in post_list %}
-<article class="post post-{{ post.pk }}">
-    <header class="entry-header">
-        <h1 class="entry-title">
-            <a href="{{ post.get_absolute_url }}">{{ post.title|highlight:query }}</a>
-        </h1>
-        <div class="entry-meta">
-            {% if post.category %}
-            <span class="post-category">
-                <a href="{% url 'myblog:category' post.category.pk %}">
-                    {{ post.category.name }}</a></span>
-            {% endif %}
-            <span class="post-date"><a href="#">
-                    <time class="entry-date" datetime="{{ post.created_time }}">
-                        {{ post.created_time }}</time></a></span>
-            <span class="post-author"><a href="#">{{ post.author }}</a></span>
-            <span class="views-count"><a href="{{ post.get_absolute_url }}">{{ post.views }}
-                    Read</a></span>
-        </div>
-    </header>
-    <div class="entry-content clearfix">
-        <p>{{ post.body|truncatechars:240|highlight:query }}</p>
-        <div class="read-more cl-effect-14">
-            <a href="{{ post.get_absolute_url }}" class="more-link">Read More <span
-                    class="meta-nav">→</span></a>
-        </div>
-    </div>
-</article>
-{% empty %}
-<div class="no-post">No results!</div>
-{% endfor %}
-{% if page_obj.has_previous or page_obj.has_next %}
-<div>
-    {% if page_obj.has_previous %}
-    <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
-    {% else %}
-    &laquo; Previous
-    {% endif %}
-    |
-    {% if page_obj.has_next %}
-    <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next &raquo;</a>
-    {% else %}
-    Next &raquo;
-    {% endif %}
+<div id="search-results">
+    <p>Loading search...</p>
 </div>
-{% endif %}
-{% else %}
-Please input keyword to search
-{% endif %}
-{% endblock main %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var container = document.getElementById("search-results");
+    var params = new URLSearchParams(window.location.search);
+    var query = (params.get("q") || "").trim();
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlight(text, q) {
+        var safe = escapeHtml(text || "");
+        if (!q) return safe;
+        var re = new RegExp(escapeRegExp(escapeHtml(q)), "gi");
+        return safe.replace(re, function (m) {
+            return '<span class="highlighted">' + m + "</span>";
+        });
+    }
+
+    if (!query) {
+        container.innerHTML = "<p>Please input keyword to search.</p>";
+        return;
+    }
+
+    fetch("{{ url('/search-index.json') }}")
+        .then(function (res) { return res.json(); })
+        .then(function (posts) {
+            var qLower = query.toLowerCase();
+            var matches = posts.filter(function (p) {
+                return (p.title || "").toLowerCase().indexOf(qLower) !== -1 ||
+                       (p.body || "").toLowerCase().indexOf(qLower) !== -1 ||
+                       (p.category || "").toLowerCase().indexOf(qLower) !== -1;
+            });
+
+            if (!matches.length) {
+                container.innerHTML = '<div class="no-post">No results for "' + escapeHtml(query) + '".</div>';
+                return;
+            }
+
+            container.innerHTML = matches.map(function (p) {
+                var snippet = (p.body || "").slice(0, 240);
+                if ((p.body || "").length > 240) snippet += "...";
+                return (
+                    '<article class="post">' +
+                        '<header class="entry-header">' +
+                            '<h1 class="entry-title"><a href="' + escapeHtml(p.url) + '">' + highlight(p.title, query) + "</a></h1>" +
+                            '<div class="entry-meta">' +
+                                '<span class="post-category"><a href="' + escapeHtml(p.category_url) + '">' + escapeHtml(p.category) + "</a></span>" +
+                                '<span class="post-date"><time class="entry-date" datetime="' + escapeHtml(p.date_iso) + '">' + escapeHtml(p.date) + "</time></span>" +
+                            "</div>" +
+                        "</header>" +
+                        '<div class="entry-content clearfix">' +
+                            "<p>" + highlight(snippet, query) + "</p>" +
+                            '<div class="read-more cl-effect-14">' +
+                                '<a href="' + escapeHtml(p.url) + '" class="more-link">Read More <span class="meta-nav">&rarr;</span></a>' +
+                            "</div>" +
+                        "</div>" +
+                    "</article>"
+                );
+            }).join("");
+        })
+        .catch(function () {
+            container.innerHTML = '<div class="no-post">Failed to load search index.</div>';
+        });
+})();
+</script>
+{% endblock %}
