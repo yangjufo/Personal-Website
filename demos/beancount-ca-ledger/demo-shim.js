@@ -479,6 +479,8 @@
   const EXACT_EN_TO_ZH = {
     Ledger: "复式账本",
     "Personal Ledger": "个人账本",
+    Portfolio: "作品集",
+    "Back to Portfolio": "返回作品集",
     "← Portfolio": "← 作品集",
     "LIVE DEMO · Synthetic CA Ledger": "LIVE DEMO · 虚构加州账本",
     "Trans.": "明细",
@@ -752,23 +754,35 @@
     });
   }
 
-  // Inject Back-to-Portfolio link + Demo badge + EN/中文 toggle once DOM is ready
+  // Inject compact Back link + DEMO badge into brand slot & declutter top-right actions
   window.addEventListener("DOMContentLoaded", () => {
-    const brandSlot = document.querySelector("header .flex.items-center.gap-2, header > div > div:first-child");
+    // Hide backend-only Import button and redundant Refresh button in static Demo Mode
+    const importBtn = document.getElementById("btn-import");
+    if (importBtn) importBtn.classList.add("hidden");
+    const refreshBtn = document.getElementById("btn-refresh");
+    if (refreshBtn) refreshBtn.classList.add("hidden");
+    const privacyBtn = document.getElementById("btn-privacy");
+    if (privacyBtn) {
+      privacyBtn.classList.add("hidden", "sm:inline-flex");
+    }
+
+    const brandSlot = document.querySelector("header > div > div:first-child");
     if (brandSlot) {
       const back = document.createElement("a");
       back.href = "../../";
-      back.textContent = "← Portfolio";
       back.title = "Back to Portfolio";
+      back.setAttribute("aria-label", "Back to Portfolio");
       back.className =
-        "inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 bg-slate-100 dark:bg-[#242830] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:opacity-85 transition mr-1";
+        "inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 bg-slate-100 dark:bg-[#242830] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:opacity-85 transition";
       back.style.textDecoration = "none";
+      back.innerHTML = '<span aria-hidden="true">←</span><span class="hidden sm:inline">Portfolio</span>';
       brandSlot.prepend(back);
 
       const pill = document.createElement("span");
-      pill.textContent = "LIVE DEMO · Synthetic CA Ledger";
+      pill.textContent = "DEMO";
+      pill.title = "LIVE DEMO · Synthetic CA Ledger";
       pill.className =
-        "hidden lg:inline-flex items-center ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EF5350]/10 text-[#EF5350] border border-[#EF5350]/25 whitespace-nowrap shrink-0";
+        "inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-wide bg-[#EF5350]/10 text-[#EF5350] border border-[#EF5350]/25 whitespace-nowrap shrink-0";
       brandSlot.append(pill);
     }
 
@@ -778,7 +792,7 @@
       langBtn.id = "btn-demo-lang";
       langBtn.type = "button";
       langBtn.className =
-        "px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-slate-100 dark:hover:bg-[#242830] transition text-slate-600 dark:text-slate-300";
+        "px-2 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-slate-100 dark:hover:bg-[#242830] transition text-slate-600 dark:text-slate-300";
       langBtn.addEventListener("click", () => {
         const next = getDemoLang() === "en" ? "zh" : "en";
         try {
