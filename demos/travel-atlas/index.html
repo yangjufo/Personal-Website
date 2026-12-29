@@ -24,8 +24,8 @@
       }
     } catch (e) {}
   </script>
-  <script type="module" crossorigin src="./assets/index-gtxYaSvy.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BuRRnOwF.css">
+  <script type="module" crossorigin src="./assets/index-DiwGFb76.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CmTUmmmf.css">
 </head>
 <body class="m-0 p-0 antialiased">
   <div id="atlasApp" class="atlas-minimal flex flex-col" data-theme="light">
@@ -487,146 +487,224 @@
             <span class="text-[var(--border-hover)] shrink-0">/</span>
             <span id="modalRunningMeta" class="text-xs text-[var(--ink-muted)] truncate num-tabular"></span>
           </div>
-          <button id="closeArticleModalBtn" class="btn-minimal px-3.5 py-1 text-xs shrink-0 whitespace-nowrap">关闭</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="articleEditBtn" type="button" class="btn-minimal px-3 py-1 text-xs whitespace-nowrap">✎ 编辑</button>
+            <button id="closeArticleModalBtn" type="button" class="btn-minimal px-3.5 py-1 text-xs whitespace-nowrap">关闭</button>
+          </div>
         </div>
 
         <div id="articleModalContent" class="flex-1 overflow-y-auto clean-scroll px-5 sm:px-12 py-6 sm:py-10"></div>
 
         <div class="px-4 sm:px-8 pt-3 safe-pb sm:py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
-          <button id="modalPrevBtn" class="btn-minimal px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">← 上一篇</button>
+          <button id="modalPrevBtn" type="button" class="btn-minimal px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">← 上一篇</button>
           <span id="modalPageIndicator" class="text-xs text-[var(--ink-muted)] num-tabular"></span>
-          <button id="modalNextBtn" class="btn-minimal px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">下一篇 →</button>
+          <button id="modalNextBtn" type="button" class="btn-minimal px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">下一篇 →</button>
         </div>
       </article>
     </div>
 
-    <!-- 8. ADD / EDIT FOOTPRINT MODAL -->
-    <div id="editorModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-5" style="background:rgba(16, 24, 40, 0.48); backdrop-filter: blur(8px);">
-      <div class="surface-card w-full sm:max-w-xl max-h-[92dvh] sm:max-h-[90vh] rounded-t-[22px] sm:rounded-2xl flex flex-col overflow-hidden" style="box-shadow: var(--shadow-float);">
-        <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between shrink-0">
-          <div class="min-w-0">
+    <!-- 8. ADD / EDIT FOOTPRINT & LONG-FORM WRITING STUDIO MODAL -->
+    <div id="editorModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background:rgba(16, 24, 40, 0.48); backdrop-filter: blur(8px);">
+      <div id="editorDialog" class="surface-card editor-dialog w-full sm:max-w-4xl h-[94dvh] sm:h-[90vh] rounded-t-[22px] sm:rounded-2xl flex flex-col overflow-hidden" style="box-shadow: var(--shadow-float);">
+        <!-- Studio Header -->
+        <div class="px-4 sm:px-6 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0 flex items-center gap-2.5 flex-wrap">
             <h2 id="editorModalTitle" class="text-base font-semibold truncate">记录新足迹</h2>
-            <p class="text-xs text-[var(--ink-muted)] mt-0.5">标注地点状态，记录短日记或完整长文章</p>
+            <span id="editorWordStats" class="text-[11px] text-[var(--ink-muted)] num-tabular whitespace-nowrap">0 字</span>
+            <span id="editorDraftStatus" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--ink-muted)] whitespace-nowrap">草稿已暂存</span>
           </div>
-          <button id="closeEditorModalBtn" class="btn-minimal w-8 h-8 flex items-center justify-center text-xs shrink-0" aria-label="关闭">✕</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="editorExpandBtn" class="hidden sm:inline-flex btn-minimal px-2.5 py-1 text-xs whitespace-nowrap items-center gap-1" title="切换全屏写作模式">⤢ 全屏写作</button>
+            <button type="button" id="closeEditorModalBtn" class="btn-minimal w-8 h-8 flex items-center justify-center text-xs shrink-0" aria-label="关闭">✕</button>
+          </div>
+        </div>
+
+        <!-- Local Draft Recovery Banner -->
+        <div id="editorDraftBanner" class="hidden px-4 sm:px-6 py-2 bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs shrink-0">
+          <span id="editorDraftBannerText" class="text-[var(--ink-secondary)] truncate">检测到未保存的本地草稿</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="restoreDraftBtn" class="btn-primary-min px-2.5 py-1 text-[11px]">恢复草稿</button>
+            <button type="button" id="dismissDraftBtn" class="btn-minimal px-2.5 py-1 text-[11px]">忽略</button>
+          </div>
         </div>
 
         <form id="footprintForm" class="flex-1 flex flex-col min-h-0">
-          <div class="flex-1 overflow-y-auto clean-scroll px-5 sm:px-6 py-4 sm:py-5 space-y-4">
-            <input type="hidden" id="editPlaceId" />
+          <input type="hidden" id="editPlaceId" />
 
-            <div>
-              <label class="block text-xs text-[var(--ink-muted)] mb-1.5">快捷选择热门城市（或下方自由填写）</label>
-              <select id="cityPresetSelect" class="min-input">
-                <option value="">— 选择预设城市自动填经纬度与国家 —</option>
-              </select>
-            </div>
+          <!-- Collapsible Trip Metadata Panel -->
+          <details id="editorMetaDetails" class="editor-meta-details shrink-0 border-b border-[var(--border-hairline)]">
+            <summary class="px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[var(--bg-subtle)]/50 transition-colors">
+              <div id="editorMetaSummaryText" class="text-xs text-[var(--ink-secondary)] truncate flex items-center gap-1.5">
+                <span>行程与地点信息</span>
+              </div>
+              <span class="editor-meta-chevron text-[11px] text-[var(--ink-muted)] whitespace-nowrap shrink-0">展开 / 收起 ▾</span>
+            </summary>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="max-h-[42dvh] sm:max-h-[38vh] overflow-y-auto clean-scroll px-4 sm:px-6 pb-4 pt-2 space-y-3.5 bg-[var(--bg-page)]/45 border-t border-[var(--border-hairline)]">
               <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">城市 / 地点名称 *</label>
-                <input id="fCity" type="text" required maxlength="80" placeholder="例如：奈良 / 巴塞罗那" class="min-input" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">所属国家/地区 *</label>
-                <select id="fCountryIso" required class="min-input"></select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">纬度 *</label>
-                <input id="fLat" type="number" step="0.01" min="-85" max="85" required placeholder="35.01" class="min-input font-mono-clean" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">经度 *</label>
-                <input id="fLon" type="number" step="0.01" min="-180" max="180" required placeholder="135.77" class="min-input font-mono-clean" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">地点状态 *</label>
-                <select id="fStatus" class="min-input">
-                  <option value="visited">已到访</option>
-                  <option value="lived">曾居住</option>
-                  <option value="wishlist">想去清单</option>
+                <label class="block text-xs text-[var(--ink-muted)] mb-1">快捷选择热门城市（或下方自由填写）</label>
+                <select id="cityPresetSelect" class="min-input">
+                  <option value="">— 选择预设城市自动填经纬度与国家 —</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">交通方式</label>
-                <select id="fTransport" class="min-input">
-                  <option value="flight">航班</option>
-                  <option value="train">列车</option>
-                  <option value="road">自驾</option>
-                  <option value="bus">客车</option>
-                  <option value="ship">航海</option>
-                </select>
-              </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">日期（YYYY-MM）*</label>
-                <input id="fDate" type="text" required pattern="^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$" placeholder="2026-05" class="min-input font-mono-clean" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">城市 / 地点名称 *</label>
+                  <input id="fCity" type="text" required maxlength="80" placeholder="例如：奈良 / 巴塞罗那" class="min-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">所属国家/地区 *</label>
+                  <select id="fCountryIso" required class="min-input"></select>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">停留时长</label>
-                <input id="fDuration" type="text" maxlength="40" placeholder="例如：6 天" class="min-input" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">记录体裁</label>
-                <select id="fType" class="min-input">
-                  <option value="diary">短日记</option>
-                  <option value="article">长文章</option>
-                </select>
-              </div>
-            </div>
 
-            <div>
-              <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">标题 *</label>
-              <input id="fTitle" type="text" required maxlength="140" placeholder="例如：暮色中的古老石桥与第一场秋雨" class="min-input" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">一句摘记（可选）</label>
-              <input id="fQuote" type="text" maxlength="320" placeholder="此行最难忘的一个画面..." class="min-input" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">难忘瞬间（可选）</label>
-                <input id="fHighlight" type="text" maxlength="320" placeholder="旅途中印象最深的一刻..." class="min-input" />
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">纬度 *</label>
+                  <input id="fLat" type="number" step="any" min="-90" max="90" required placeholder="35.01" class="min-input font-mono-clean" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">经度 *</label>
+                  <input id="fLon" type="number" step="any" min="-180" max="180" required placeholder="135.77" class="min-input font-mono-clean" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">地点状态 *</label>
+                  <select id="fStatus" class="min-input">
+                    <option value="visited">已到访</option>
+                    <option value="lived">曾居住</option>
+                    <option value="wishlist">想去清单</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">交通方式</label>
+                  <select id="fTransport" class="min-input">
+                    <option value="flight">航班</option>
+                    <option value="train">列车</option>
+                    <option value="road">自驾</option>
+                    <option value="bus">客车</option>
+                    <option value="ship">航海</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">味觉记忆（可选）</label>
-                <input id="fTaste" type="text" maxlength="320" placeholder="念念不忘的食物或咖啡..." class="min-input" />
-              </div>
-            </div>
 
-            <div>
-              <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">正文（空行分段，长文章可用 ## 开启小标题）*</label>
-              <textarea id="fContent" rows="5" required maxlength="25000" placeholder="写下你的旅行短日记或完整游记..." class="min-input leading-relaxed"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-              <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">标签（逗号分隔，最多 10 个）</label>
-                <input id="fTags" type="text" placeholder="秋叶, 建筑, 咖啡" class="min-input" />
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">排序日期 *</label>
+                  <input id="fDate" type="text" required pattern="^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$" placeholder="2026-05" class="min-input font-mono-clean" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">展示日期段（可选）</label>
+                  <input id="fDateRange" type="text" maxlength="60" placeholder="2026.05.01 — 05.06" class="min-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">停留时长</label>
+                  <input id="fDuration" type="text" maxlength="40" placeholder="例如：6 天" class="min-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">记录体裁</label>
+                  <select id="fType" class="min-input">
+                    <option value="diary">短日记</option>
+                    <option value="article">长文章</option>
+                  </select>
+                </div>
               </div>
+
               <div>
-                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">上传照片（自动压缩，可选）</label>
-                <input id="fPhotoFile" type="file" accept="image/*" class="text-xs text-[var(--ink-secondary)] w-full" />
-                <div id="photoPreviewWrap" class="hidden mt-2 flex items-center gap-2">
-                  <img id="photoPreviewImg" alt="封面预览" class="w-16 h-10 object-cover rounded-lg border border-[var(--border-hairline)]" />
-                  <button type="button" id="clearPhotoBtn" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] underline">移除照片</button>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">一句摘记（可选）</label>
+                <input id="fQuote" type="text" maxlength="320" placeholder="此行最难忘的一个画面..." class="min-input" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">难忘瞬间（可选）</label>
+                  <input id="fHighlight" type="text" maxlength="320" placeholder="旅途中印象最深的一刻..." class="min-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">味觉记忆（可选）</label>
+                  <input id="fTaste" type="text" maxlength="320" placeholder="念念不忘的食物或咖啡..." class="min-input" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">标签（逗号分隔，最多 10 个）</label>
+                  <input id="fTags" type="text" placeholder="秋叶, 建筑, 咖啡" class="min-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">封面图（自动轻量化压缩，可选）</label>
+                  <input id="fPhotoFile" type="file" accept="image/*" class="text-xs text-[var(--ink-secondary)] w-full" />
+                  <div id="coverCompressNote" class="hidden mt-1 text-[11px] text-[var(--ink-muted)]"></div>
+                  <div id="photoPreviewWrap" class="hidden mt-2 flex items-center gap-2">
+                    <img id="photoPreviewImg" alt="封面预览" class="w-16 h-10 object-cover rounded-lg border border-[var(--border-hairline)]" />
+                    <button type="button" id="clearPhotoBtn" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] underline">移除封面</button>
+                  </div>
                 </div>
               </div>
             </div>
+          </details>
+
+          <!-- Main Writing Canvas -->
+          <div class="flex-1 flex flex-col min-h-0 px-4 sm:px-6 pt-3 pb-2.5 overflow-hidden">
+            <!-- Editorial Headline Input -->
+            <input id="fTitle" type="text" required maxlength="140" placeholder="输入文章标题，例如：暮色中的古老石桥与第一场秋雨…" class="editor-title-input shrink-0" />
+
+            <!-- Markdown & Image Insertion Toolbar -->
+            <div id="editorToolbar" class="mt-2.5 pb-2 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+                <input id="fInlineImages" type="file" accept="image/*" multiple class="hidden" />
+                <button type="button" id="insertInlineImgBtn" class="editor-tool-btn editor-tool-primary shrink-0" title="批量插入手机照片（自动轻量化压缩）">
+                  <span>🖼 插图</span>
+                </button>
+                <span class="w-px h-4 bg-[var(--border-hairline)] mx-0.5 shrink-0"></span>
+                <button type="button" data-md-action="h2" class="editor-tool-btn shrink-0" title="一级小标题 (##)">H2</button>
+                <button type="button" data-md-action="h3" class="editor-tool-btn shrink-0" title="二级小标题 (###)">H3</button>
+                <button type="button" data-md-action="bold" class="editor-tool-btn font-semibold shrink-0" title="加粗 (⌘/Ctrl+B)">B</button>
+                <button type="button" data-md-action="quote" class="editor-tool-btn shrink-0" title="引用块 (>)">❝</button>
+                <button type="button" data-md-action="list" class="editor-tool-btn shrink-0" title="无序列表 (-)">• 列表</button>
+                <button type="button" data-md-action="hr" class="editor-tool-btn shrink-0" title="分隔线 (---)">—</button>
+              </div>
+
+              <div class="segment-track shrink-0" role="tablist" aria-label="编辑视图模式">
+                <button type="button" data-editor-mode="write" class="segment-btn active">写作</button>
+                <button type="button" data-editor-mode="split" class="segment-btn hidden md:inline-flex">分屏</button>
+                <button type="button" data-editor-mode="preview" class="segment-btn">预览</button>
+              </div>
+            </div>
+
+            <!-- Compression & Upload Feedback Bar -->
+            <div id="inlineUploadStatus" class="hidden mt-2 px-3 py-1.5 rounded-lg bg-[var(--bg-subtle)] text-[11px] text-[var(--ink-secondary)] flex items-center justify-between gap-2 shrink-0">
+              <span id="inlineUploadStatusText" class="truncate"></span>
+            </div>
+
+            <!-- Writing + Live Preview Workspace -->
+            <div id="editorWorkspace" class="flex-1 min-h-0 flex gap-3.5 mt-2.5 overflow-hidden">
+              <div id="editorWritePane" class="flex-1 flex flex-col min-h-0 min-w-0 relative">
+                <textarea
+                  id="fContent"
+                  required
+                  maxlength="60000"
+                  placeholder="在这里写下你的旅途故事…&#10;&#10;• 点击「🖼 插图」可批量选择手机照片，系统会自动轻量化压缩后插入正文&#10;• 桌面端可直接粘贴（⌘/Ctrl+V）或拖拽照片进来&#10;• 支持 ## 小标题、### 子标题、**加粗**、> 引用块、- 列表与 --- 分隔线"
+                  class="editor-textarea clean-scroll flex-1 w-full min-h-[160px] resize-none"
+                ></textarea>
+                <div id="editorDropOverlay" class="hidden pointer-events-none absolute inset-0 rounded-xl border-2 border-dashed border-[var(--ink-primary)] bg-[var(--bg-glass)] flex items-center justify-center z-10">
+                  <span class="text-xs font-medium text-[var(--ink-primary)] px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)]">松开即可自动压缩并插入照片</span>
+                </div>
+              </div>
+
+              <div id="editorPreviewPane" class="hidden flex-1 min-h-0 min-w-0 overflow-y-auto clean-scroll rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] px-5 py-4"></div>
+            </div>
+
+            <!-- Inserted Inline Photos Tray -->
+            <div id="editorMediaTray" class="hidden shrink-0 mt-2 pt-2 border-t border-[var(--border-hairline)] flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
           </div>
 
-          <div class="px-5 sm:px-6 pt-3 safe-pb sm:py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0" style="background:var(--bg-surface);">
-            <div>
-              <button type="button" id="deletePlaceBtn" class="hidden btn-minimal px-3.5 py-1.5 text-xs whitespace-nowrap" style="color:var(--c-visited); border-color:var(--c-visited);">删除此条</button>
+          <div class="px-4 sm:px-6 pt-3 safe-pb sm:py-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0" style="background:var(--bg-surface);">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" id="deletePlaceBtn" class="hidden btn-minimal px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0" style="color:var(--c-visited); border-color:var(--c-visited);">删除此条</button>
+              <span class="hidden sm:inline text-[11px] text-[var(--ink-muted)] truncate">支持多图批量压缩插入 · 粘贴/拖拽照片 · ⌘/Ctrl+S 保存</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               <button type="button" id="cancelEditorBtn" class="btn-minimal px-4 py-1.5 text-xs whitespace-nowrap">取消</button>
               <button type="submit" id="savePlaceBtn" class="btn-primary-min px-5 py-1.5 text-xs whitespace-nowrap">保存</button>
             </div>
@@ -700,6 +778,13 @@
           </div>
         </form>
       </div>
+    </div>
+
+    <!-- 10. FULL-SCREEN PHOTO LIGHTBOX -->
+    <div id="photoLightbox" class="hidden fixed inset-0 z-[60] flex flex-col items-center justify-center p-4 sm:p-8" style="background:rgba(10, 14, 22, 0.90); backdrop-filter: blur(10px);">
+      <button type="button" id="closeLightboxBtn" aria-label="关闭大图" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 rounded-full flex items-center justify-center text-sm text-white/85 hover:text-white border border-white/20 bg-black/40 cursor-pointer">✕</button>
+      <img id="lightboxImg" alt="放大照片" class="max-w-[94vw] max-h-[82dvh] object-contain rounded-xl shadow-2xl select-none" />
+      <p id="lightboxCaption" class="mt-3 text-xs sm:text-sm text-white/80 text-center max-w-2xl px-4 leading-relaxed"></p>
     </div>
   </div>
 
