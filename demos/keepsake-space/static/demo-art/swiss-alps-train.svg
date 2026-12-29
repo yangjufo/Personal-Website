@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Alpine Panoramic Train">
+  <defs>
+    <linearGradient id="asky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87b5d9"/>
+      <stop offset="100%" stop-color="#e5f0f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#asky)"/>
+  <polygon points="40,320 220,115 395,320" fill="#9fb6c8"/>
+  <polygon points="220,115 170,185 215,172 260,192" fill="#ffffff"/>
+  <polygon points="295,320 515,82 720,320" fill="#7c99b0"/>
+  <polygon points="515,82 458,162 512,146 568,168" fill="#ffffff"/>
+  <path d="M0 300 Q220 265 440 295 T800 280 L800 420 L0 420 Z" fill="#f4f8fb"/>
+  <g fill="#c9d3dc">
+    <rect x="85" y="290" width="630" height="18" rx="3"/>
+    <path d="M120 308 L120 420 M240 308 L240 420 M360 308 L360 420 M480 308 L480 420 M600 308 L600 420" stroke="#b6c4cf" stroke-width="20"/>
+  </g>
+  <g transform="translate(215 262)">
+    <rect x="0" y="0" width="112" height="28" rx="6" fill="#d14242"/>
+    <rect x="120" y="0" width="112" height="28" rx="6" fill="#d14242"/>
+    <rect x="240" y="0" width="112" height="28" rx="6" fill="#d14242"/>
+    <g fill="#eaf6ff">
+      <rect x="12" y="6" width="24" height="11" rx="2"/><rect x="44" y="6" width="24" height="11" rx="2"/><rect x="76" y="6" width="24" height="11" rx="2"/>
+      <rect x="132" y="6" width="24" height="11" rx="2"/><rect x="164" y="6" width="24" height="11" rx="2"/><rect x="196" y="6" width="24" height="11" rx="2"/>
+      <rect x="252" y="6" width="24" height="11" rx="2"/><rect x="284" y="6" width="24" height="11" rx="2"/><rect x="316" y="6" width="24" height="11" rx="2"/>
+    </g>
+  </g>
+  <text x="44" y="396" font-family="Georgia, serif" font-size="14" fill="#465e73" opacity="0.9">Alpine Snowline Viaduct · Panoramic Express</text>
+</svg>

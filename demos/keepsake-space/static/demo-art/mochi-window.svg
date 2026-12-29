@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Mochi the Ginger Cat in Sunbeams">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f2e7"/>
+      <stop offset="100%" stop-color="#efe3cf"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#fff4c4" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#wall)"/>
+  <rect x="120" y="36" width="250" height="230" rx="8" fill="#cde3ef" stroke="#d8c3a5" stroke-width="10"/>
+  <line x1="245" y1="36" x2="245" y2="266" stroke="#d8c3a5" stroke-width="8"/>
+  <line x1="120" y1="150" x2="370" y2="150" stroke="#d8c3a5" stroke-width="8"/>
+  <polygon points="120,266 370,266 640,420 260,420" fill="url(#beam)"/>
+  <rect x="85" y="266" width="630" height="20" rx="6" fill="#d8b892"/>
+  <g transform="translate(420 205)">
+    <ellipse cx="64" cy="48" rx="66" ry="38" fill="#f0b67f"/>
+    <ellipse cx="72" cy="54" rx="44" ry="24" fill="#fae2c4"/>
+    <circle cx="24" cy="24" r="28" fill="#f0b67f"/>
+    <polygon points="2,6 10,-14 24,2" fill="#f0b67f"/>
+    <polygon points="28,0 44,-14 48,8" fill="#f0b67f"/>
+    <polygon points="7,3 12,-7 20,1" fill="#f7c8c8"/>
+    <polygon points="32,1 42,-7 44,5" fill="#f7c8c8"/>
+    <path d="M12 24 Q17 20 22 24 M29 24 Q34 20 39 24" fill="none" stroke="#5d4037" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="24,28 28,28 26,31" fill="#d87a7a"/>
+    <path d="M125 56 C154 50 156 20 132 22" fill="none" stroke="#e49e60" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(170 218)">
+    <rect x="0" y="22" width="38" height="26" rx="5" fill="#c97d5d"/>
+    <ellipse cx="19" cy="14" rx="18" ry="12" fill="#4f915c"/>
+    <ellipse cx="8" cy="4" rx="11" ry="7" fill="#63a870"/>
+    <ellipse cx="30" cy="5" rx="12" ry="7" fill="#63a870"/>
+  </g>
+  <text x="44" y="396" font-family="Georgia, serif" font-size="14" fill="#7c6854" opacity="0.9">Afternoon Sunbeams · Mochi's Favorite Windowsill</text>
+</svg>

@@ -1,0 +1,1076 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>足迹 · 拾光手记</title>
+    <link rel="icon" type="image/svg+xml" href="../static/favicon/favicon.svg">
+    <link rel="stylesheet" href="../static/css/book/redesign.css">
+    <link rel="stylesheet" href="../static/css/book/highlights/github.css">
+    
+<style>
+  .page-container {
+    max-width: 1180px;
+    padding: 0.9rem 1.1rem 4.5rem;
+  }
+  @media (max-width: 640px) {
+    .page-container {
+      padding: 0.5rem 0.55rem 4.5rem;
+    }
+  }
+</style>
+
+    <script>
+        (function () {
+            var saved = localStorage.getItem('keepsake-theme');
+            var theme = (saved === 'light' || saved === 'dark')
+                ? saved
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <meta name="demo-root" content="../">
+    <meta name="demo-page" content="footprints">
+</head>
+<body>
+    
+    <header class="site-header">
+        <div class="site-header-inner">
+            <div class="brand-group">
+                <a href="../" class="brand-link">
+                    <span class="brand-mark">拾</span>
+                    <span>
+                        <div class="brand-title">拾光手记</div>
+                        <div class="brand-sub">Our Little Space</div>
+                    </span>
+                </a>
+                <nav class="main-nav" aria-label="主导航">
+                    <a href="../" class="nav-link">拾光</a>
+                    
+                    
+                    <a href="../together/" class="nav-link">手记</a>
+                    
+                    
+                    
+                    
+                    <a href="../jar/" class="nav-link">刻度</a>
+                    
+                    <a href="../footprints/" class="nav-link is-active">足迹</a>
+                    
+                    
+                    
+                    
+                    <a href="../pet/" class="nav-link">年糕专栏</a>
+                    
+                    
+                    
+                </nav>
+            </div>
+
+            <div class="header-actions">
+                <div class="header-search-wrap" data-header-search>
+                    <button
+                        type="button"
+                        id="header-search-toggle"
+                        class="icon-btn"
+                        title="搜索"
+                        aria-label="搜索"
+                        aria-expanded="false"
+                        aria-controls="header-search-popover"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+                        </svg>
+                    </button>
+                    <div id="header-search-popover" class="header-search-popover" hidden>
+                        <form role="search" method="get" action="../search/" class="header-search-form">
+                            <input
+                                type="search"
+                                id="header-search-input"
+                                name="q"
+                                value=""
+                                placeholder="搜索文章或回忆..."
+                                class="header-search-input"
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+                        </form>
+                    </div>
+                </div>
+                <button type="button" id="theme-toggle" class="icon-btn" title="切换明暗主题" aria-label="切换明暗主题">🌙</button>
+                
+                
+                
+                
+            </div>
+        </div>
+
+        <nav class="mobile-nav" aria-label="移动端导航">
+            <a href="../" class="nav-link">拾光</a>
+            
+            
+            <a href="../together/" class="nav-link">手记</a>
+            
+            
+            
+            
+            <a href="../jar/" class="nav-link">刻度</a>
+            
+            <a href="../footprints/" class="nav-link is-active">足迹</a>
+            
+            
+            
+            
+            <a href="../pet/" class="nav-link">年糕专栏</a>
+            
+            
+            
+        </nav>
+    </header>
+
+    <div class="page-container">
+        
+
+        
+<!-- Colorful High-Zoom World Map -->
+<section class="card fp-map-card fp-solo-card" style="margin-bottom:1.1rem;">
+    <div class="fp-map-toolbar">
+        <div class="fp-toolbar-left">
+            <div class="fp-filter-inline" role="tablist" aria-label="按成员筛选足迹">
+                <button type="button" class="fp-filter-pill is-active" data-fp-filter data-visitor="">
+                    全部 (15)
+                </button>
+                <button type="button" class="fp-filter-pill" data-fp-filter data-visitor="together">
+                    <span class="fp-dot fp-dot-together"></span>
+                    一起去过 (11)
+                </button>
+                <button type="button" class="fp-filter-pill" data-fp-filter data-visitor="wanqing">
+                    <span class="fp-dot fp-dot-wanqing"></span>
+                    晚晴去过 (2)
+                </button>
+                <button type="button" class="fp-filter-pill" data-fp-filter data-visitor="linzhou">
+                    <span class="fp-dot fp-dot-linzhou"></span>
+                    林舟去过 (2)
+                </button>
+            </div>
+        </div>
+
+        <div class="fp-toolbar-right">
+            <button type="button" id="fp-open-add-btn" class="btn btn-primary btn-sm">+ 添加足迹</button>
+            <button type="button" id="fp-labels-toggle" class="fp-tool-btn" title="点击显示或隐藏地图上的地名">
+                🏷️ 地名
+            </button>
+        </div>
+    </div>
+
+    <div
+        id="footprints-map"
+        class="fp-stage fp-stage-world"
+        data-atlas-url="../static/vendor/map/countries-50m.json"
+        data-us-states-url="../static/vendor/map/us-states-10m.json"
+        aria-label="足迹彩色世界地图"
+    >
+        <canvas id="fp-map-canvas" class="fp-canvas"></canvas>
+        <div id="fp-pins-overlay" class="fp-pins-overlay"></div>
+
+        <!-- Hover Country / Pin HUD -->
+        <div id="fp-hover-hud" class="fp-hover-hud" aria-live="polite"></div>
+
+        <!-- Floating Continent Quick-Jump (Synced with List Below) -->
+        <div class="fp-floating-regions" aria-label="按大洲筛选与定位">
+            <button type="button" class="fp-region-btn is-active" data-fp-region="world">全球</button>
+            <button type="button" class="fp-region-btn" data-fp-region="americas">美洲</button>
+            <button type="button" class="fp-region-btn" data-fp-region="europe">欧洲</button>
+            <button type="button" class="fp-region-btn" data-fp-region="asia">亚洲</button>
+        </div>
+
+        <!-- Selected Pin Story Popover -->
+        <div id="fp-popover" class="fp-popover" role="dialog" aria-label="足迹详情"></div>
+
+        <!-- Map Legend & Compact Stats -->
+        <div class="fp-stage-legend">
+            <span class="fp-legend-stat">🌍 12 国 · 15 处</span>
+            <span class="fp-legend-sep">·</span>
+            <span><i class="fp-dot fp-dot-together"></i> 一起去过</span>
+            <span><i class="fp-dot fp-dot-wanqing"></i> 晚晴</span>
+            <span><i class="fp-dot fp-dot-linzhou"></i> 林舟</span>
+            <span class="fp-legend-sep fp-legend-tip">·</span>
+            <span class="fp-legend-tip">拖动滑动 · 放大可看精细地图</span>
+        </div>
+
+        <!-- Zoom & Reset Controls -->
+        <div class="fp-zoom-controls" aria-label="地图缩放控制">
+            <button type="button" id="fp-zoom-in" class="fp-zoom-btn" title="放大" aria-label="放大">+</button>
+            <button type="button" id="fp-zoom-out" class="fp-zoom-btn" title="缩小" aria-label="缩小">−</button>
+            <button type="button" id="fp-zoom-reset" class="fp-zoom-btn" title="重置视角" aria-label="重置视角">⟲</button>
+        </div>
+    </div>
+</section>
+
+<!-- Region-Synced Chronological Places & Memories List -->
+<section class="card fp-memories-section" id="fp-memories-section">
+    <div class="fp-list-header">
+        <div class="fp-list-title-group">
+            <strong style="font-size:0.98rem;">足迹与回忆</strong>
+            <span class="fp-scope-pill" id="fp-list-scope-label">全球</span>
+            <span class="muted" id="fp-list-visible-count" style="font-size:0.78rem;">共 15 处</span>
+            <button type="button" id="fp-list-scope-reset" class="fp-scope-reset" hidden>查看全部</button>
+        </div>
+        <input
+            type="search"
+            id="fp-list-search"
+            class="fp-search-input"
+            placeholder="搜索地名、文章或拾光..."
+            autocomplete="off"
+        >
+    </div>
+
+    
+    <div class="fp-journal-list" id="fp-journal-list">
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="2"
+            data-visitor="together"
+            data-country="日本"
+            data-region="关东"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2026-11-23</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="2">东京</a>
+                    
+                    <span class="fp-journal-loc">日本 · 关东</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="2">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="2">编辑</button>
+                    <form method="post" action="/book/footprints/2/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="东京">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">中目黑书店巡礼、清澄白河手冲咖啡馆与傍晚晴空塔剪影。</p>
+            
+
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="1"
+            data-visitor="together"
+            data-country="日本"
+            data-region="关西"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2026-11-20</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="1">京都</a>
+                    
+                    <span class="fp-journal-loc">日本 · 关西</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="1">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="1">编辑</button>
+                    <form method="post" action="/book/footprints/1/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="京都">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">清晨七点的南禅寺红叶、哲学的道散步与鸭川边热焙茶拿铁。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../post/kyoto_autumn_walk/" class="fp-mem-chip is-post">
+                    <span class="fp-mem-kind">📝 文章</span>
+                    <span class="fp-mem-title">京都秋日漫步：鸭川、哲学的道与焙茶拿铁</span>
+                    <span class="mono fp-mem-date">2026-11-22</span>
+                </a>
+                
+                <a href="../?year=2026#event-1" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">京都深秋漫步与鸭川咖啡</span>
+                    <span class="mono fp-mem-date">2026-11-18</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="3"
+            data-visitor="together"
+            data-country="美国"
+            data-region="马萨诸塞"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2026-07-04</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="3">波士顿</a>
+                    
+                    <span class="fp-journal-loc">美国 · 马萨诸塞</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="3">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="3">编辑</button>
+                    <form method="post" action="/book/footprints/3/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="波士顿">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">查尔斯河夏日露天音乐会、旧书店与热腾腾的龙虾卷。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../?year=2026#event-3" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">波士顿夏日独立日音乐会与查尔斯河晚风</span>
+                    <span class="mono fp-mem-date">2026-07-04</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="4"
+            data-visitor="together"
+            data-country="挪威"
+            data-region="北极圈"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2026-02-16</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="4">特罗姆瑟</a>
+                    
+                    <span class="fp-journal-loc">挪威 · 北极圈</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="4">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="4">编辑</button>
+                    <form method="post" action="/book/footprints/4/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="特罗姆瑟">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">零下八度守在峡湾边看到整片舞动的翡翠色极光。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../post/nordic_aurora_note/" class="fp-mem-chip is-post">
+                    <span class="fp-mem-kind">📝 文章</span>
+                    <span class="fp-mem-title">特罗姆瑟追光手记：零下八度的极光与峡湾</span>
+                    <span class="mono fp-mem-date">2026-02-20</span>
+                </a>
+                
+                <a href="../?year=2026#event-5" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">特罗姆瑟极光之夜</span>
+                    <span class="mono fp-mem-date">2026-02-14</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="5"
+            data-visitor="together"
+            data-country="瑞士"
+            data-region="瓦莱州"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2025-12-23</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="5">采尔马特</a>
+                    
+                    <span class="fp-journal-loc">瑞士 · 瓦莱州</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="5">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="5">编辑</button>
+                    <form method="post" action="/book/footprints/5/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="采尔马特">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">无车雪山小镇，清晨推窗就见金色阳光洒在马特洪峰。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../post/swiss_alps_train/" class="fp-mem-chip is-post">
+                    <span class="fp-mem-kind">📝 文章</span>
+                    <span class="fp-mem-title">瑞士全景列车：从卢塞恩到采尔马特的雪线</span>
+                    <span class="mono fp-mem-date">2025-12-26</span>
+                </a>
+                
+                <a href="../?year=2025#event-6" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">瑞士冰川快车：从卢塞恩到采尔马特</span>
+                    <span class="mono fp-mem-date">2025-12-20</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="6"
+            data-visitor="together"
+            data-country="瑞士"
+            data-region="卢塞恩州"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2025-12-20</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="6">卢塞恩</a>
+                    
+                    <span class="fp-journal-loc">瑞士 · 卢塞恩州</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="6">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="6">编辑</button>
+                    <form method="post" action="/book/footprints/6/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="卢塞恩">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">卡佩尔木桥冬日薄雾与全景列车的起点。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../post/swiss_alps_train/" class="fp-mem-chip is-post">
+                    <span class="fp-mem-kind">📝 文章</span>
+                    <span class="fp-mem-title">瑞士全景列车：从卢塞恩到采尔马特的雪线</span>
+                    <span class="mono fp-mem-date">2025-12-26</span>
+                </a>
+                
+                <a href="../?year=2025#event-6" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">瑞士冰川快车：从卢塞恩到采尔马特</span>
+                    <span class="mono fp-mem-date">2025-12-20</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="7"
+            data-visitor="together"
+            data-country="葡萄牙"
+            data-region="里斯本大区"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2025-08-18</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="7">里斯本</a>
+                    
+                    <span class="fp-journal-loc">葡萄牙 · 里斯本大区</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="7">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="7">编辑</button>
+                    <form method="post" action="/book/footprints/7/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="里斯本">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">叮当作响的黄色 28 路电车、蓝白瓷砖与观景台吉他日落。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../post/lisbon_tram_sunset/" class="fp-mem-chip is-post">
+                    <span class="fp-mem-kind">📝 文章</span>
+                    <span class="fp-mem-title">里斯本黄色电车与大西洋日落</span>
+                    <span class="mono fp-mem-date">2025-08-21</span>
+                </a>
+                
+                <a href="../?year=2025#event-8" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">里斯本黄色 28 路电车与蛋挞巡礼</span>
+                    <span class="mono fp-mem-date">2025-08-15</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="8"
+            data-visitor="together"
+            data-country="新西兰"
+            data-region="奥塔哥"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2025-03-11</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="8">皇后镇</a>
+                    
+                    <span class="fp-journal-loc">新西兰 · 奥塔哥</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="8">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="8">编辑</button>
+                    <form method="post" action="/book/footprints/8/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="皇后镇">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">本洛蒙德山脊徒步与瓦卡蒂普湖畔夕阳汉堡。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../?year=2025#event-10" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">新西兰皇后镇徒步与瓦卡蒂普湖日落</span>
+                    <span class="mono fp-mem-date">2025-03-08</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="9"
+            data-visitor="together"
+            data-country="加拿大"
+            data-region="魁北克"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-11-30</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="9">蒙特利尔</a>
+                    
+                    <span class="fp-journal-loc">加拿大 · 魁北克</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="9">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="9">编辑</button>
+                    <form method="post" action="/book/footprints/9/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="蒙特利尔">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">旧港鹅毛初雪、法式洋葱汤与热红酒。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../?year=2024#event-12" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">蒙特利尔初雪与旧港热红酒</span>
+                    <span class="mono fp-mem-date">2024-11-28</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="10"
+            data-visitor="together"
+            data-country="澳大利亚"
+            data-region="维多利亚州"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-09-23</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="10">墨尔本</a>
+                    
+                    <span class="fp-journal-loc">澳大利亚 · 维多利亚州</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="10">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="10">编辑</button>
+                    <form method="post" action="/book/footprints/10/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="墨尔本">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">涂鸦巷道澳白巡礼与大洋路十二门徒自驾。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../?year=2024#event-13" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">墨尔本咖啡巷道与大洋路自驾</span>
+                    <span class="mono fp-mem-date">2024-09-21</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-together"
+            data-fp-row
+            data-fp-id="11"
+            data-visitor="together"
+            data-country="美国"
+            data-region="得克萨斯"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-07-14</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="11">奥斯汀</a>
+                    
+                    <span class="fp-journal-loc">美国 · 得克萨斯</span>
+                    
+                    <span class="fp-badge fp-badge-together">一起去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="11">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="11">编辑</button>
+                    <form method="post" action="/book/footprints/11/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="奥斯汀">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">慢烤德州牛胸肉、黄昏河岸与爵士四重奏之夜。</p>
+            
+
+            
+            <div class="fp-journal-memories">
+                
+                <a href="../?year=2024#event-14" class="fp-mem-chip is-event">
+                    <span class="fp-mem-kind">✨ 拾光</span>
+                    <span class="fp-mem-title">奥斯汀现场爵士与德州烟熏烤肉</span>
+                    <span class="mono fp-mem-date">2024-07-13</span>
+                </a>
+                
+                
+            </div>
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-wanqing"
+            data-fp-row
+            data-fp-id="12"
+            data-visitor="wanqing"
+            data-country="捷克"
+            data-region="波希米亚"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-04-10</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="12">布拉格</a>
+                    
+                    <span class="fp-journal-loc">捷克 · 波希米亚</span>
+                    
+                    <span class="fp-badge fp-badge-wanqing">晚晴去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="12">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="12">编辑</button>
+                    <form method="post" action="/book/footprints/12/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="布拉格">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">查理大桥清晨薄雾、老城广场天文钟与街头弦乐。</p>
+            
+
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-linzhou"
+            data-fp-row
+            data-fp-id="14"
+            data-visitor="linzhou"
+            data-country="德国"
+            data-region="巴伐利亚"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-03-18</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="14">慕尼黑</a>
+                    
+                    <span class="fp-journal-loc">德国 · 巴伐利亚</span>
+                    
+                    <span class="fp-badge fp-badge-linzhou">林舟去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="14">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="14">编辑</button>
+                    <form method="post" action="/book/footprints/14/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="慕尼黑">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">英国花园溪边冲浪少年、博物馆日与酥脆碱水结面包。</p>
+            
+
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-wanqing"
+            data-fp-row
+            data-fp-id="13"
+            data-visitor="wanqing"
+            data-country="中国"
+            data-region="四川"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-02-05</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="13">成都</a>
+                    
+                    <span class="fp-journal-loc">中国 · 四川</span>
+                    
+                    <span class="fp-badge fp-badge-wanqing">晚晴去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="13">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="13">编辑</button>
+                    <form method="post" action="/book/footprints/13/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="成都">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">人民公园竹椅盖碗茶、大熊猫基地与巷口红油抄手。</p>
+            
+
+            
+        </article>
+        
+        
+        
+        <article
+            class="fp-journal-row is-linzhou"
+            data-fp-row
+            data-fp-id="15"
+            data-visitor="linzhou"
+            data-country="中国台湾"
+            data-region="台北"
+        >
+            <div class="fp-journal-head">
+                <div class="fp-journal-left">
+                    <span class="mono fp-journal-date">2024-01-22</span>
+                    <a href="#footprints-map" class="fp-journal-place" data-fp-locate="15">台北</a>
+                    
+                    <span class="fp-journal-loc">中国台湾 · 台北</span>
+                    
+                    <span class="fp-badge fp-badge-linzhou">林舟去过</span>
+                </div>
+                <div class="fp-place-actions">
+                    <button type="button" class="fp-action-btn" data-fp-locate="15">定位</button>
+                    <button type="button" class="fp-action-btn" data-fp-edit="15">编辑</button>
+                    <form method="post" action="/book/footprints/15/delete/" style="margin:0;display:inline;" data-fp-delete-form data-fp-name="台北">
+                        
+                        <input type="hidden" name="next" value="/book/footprints/">
+                        <button type="submit" class="fp-action-btn fp-action-btn-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <p class="fp-journal-notes">大稻埕老街夕阳、象山俯瞰夜景与夜市现磨花生卷冰淇淋。</p>
+            
+
+            
+        </article>
+        
+        
+    </div>
+    <div id="fp-list-empty" class="empty-state" style="display:none;">当前筛选条件下暂无足迹记录，试试切换区域或点击「+ 添加足迹」。</div>
+    
+</section>
+
+<!-- Add / Edit Footprint Modal -->
+<div id="footprint-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="footprint-modal-title">
+    <div class="modal-panel" style="max-width:520px;">
+        <div class="modal-header">
+            <h3 id="footprint-modal-title" class="modal-title">新增足迹</h3>
+            <div style="display:flex;align-items:center;gap:0.45rem;">
+                <button type="button" id="fp-input-mode-toggle" class="fp-mode-switch-link">切换手动输入</button>
+                <button type="button" class="icon-btn" data-modal-close aria-label="关闭">✕</button>
+            </div>
+        </div>
+
+        <form
+            id="footprint-form"
+            method="post"
+            action="/book/footprints/add/"
+            data-add-url="/book/footprints/add/"
+        >
+            
+            <input type="hidden" name="next" value="/book/footprints/">
+
+            <!-- Default Search Mode Panel -->
+            <div id="fp-search-mode-panel">
+                <div class="form-field">
+                    <label class="form-label" for="fp-geo-query">搜索地点（支持中英文城市、景点或国家）</label>
+                    <div class="fp-geo-row">
+                        <input type="text" id="fp-geo-query" class="form-control" placeholder="例如：京都、黄石国家公园、巴黎..." autocomplete="off">
+                        <button type="button" id="fp-geo-search-btn" class="btn btn-sm">🔍 搜索</button>
+                    </div>
+                    <div id="fp-geo-results" class="fp-geo-results"></div>
+                </div>
+                <div id="fp-picked-summary" class="fp-picked-summary" hidden></div>
+                <div id="fp-search-error" class="fp-inline-error" hidden>请先搜索并点选一个地点，或点击右上角「切换手动输入」。</div>
+            </div>
+
+            <!-- Manual Input Fields (hidden by default when adding; shown on toggle or when editing) -->
+            <div id="fp-manual-fields" hidden>
+                <div class="fp-form-row-2">
+                    <div class="form-field">
+                        <label class="form-label" for="id_name">地点名称</label>
+                        <input type="text" name="name" class="form-control" placeholder="例如：巴塞罗那、京都、大峡谷..." maxlength="120" required id="id_name">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="id_country">国家 / 地区</label>
+                        <input type="text" name="country" class="form-control" placeholder="例如：美国、中国、西班牙、冰岛..." maxlength="80" id="id_country">
+                    </div>
+                </div>
+
+                <div class="fp-form-row-2">
+                    <div class="form-field">
+                        <label class="form-label" for="id_region">省 / 州 / 区域（可选）</label>
+                        <input type="text" name="region" class="form-control" placeholder="例如：加州、浙江、加泰罗尼亚..." maxlength="80" id="id_region">
+                    </div>
+                    <div class="form-field" style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;">
+                        <div>
+                            <label class="form-label" for="id_latitude">纬度</label>
+                            <input type="number" name="latitude" class="form-control" step="any" placeholder="例如：37.7749（可搜索或在地图点击）" required id="id_latitude">
+                        </div>
+                        <div>
+                            <label class="form-label" for="id_longitude">经度</label>
+                            <input type="number" name="longitude" class="form-control" step="any" placeholder="例如：-122.4194（可搜索或在地图点击）" required id="id_longitude">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shared Trip Details -->
+            <div class="fp-form-row-2">
+                <div class="form-field">
+                    <label class="form-label" for="id_visitor">谁去过</label>
+                    <select name="visitor" class="form-control" id="id_visitor">
+  <option value="together" selected>一起去过</option>
+
+  <option value="wanqing">晚晴去过</option>
+
+  <option value="linzhou">林舟去过</option>
+
+</select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="id_visit_date">到访日期（可选）</label>
+                    <input type="date" name="visit_date" class="form-control" id="id_visit_date">
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="id_notes">回忆备注（可选）</label>
+                <textarea name="notes" cols="40" rows="2" class="form-control" placeholder="记下在这里发生的难忘故事、美食或风景..." id="id_notes">
+</textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn" data-modal-close>取消</button>
+                <button type="submit" id="fp-submit-btn" class="btn btn-primary">保存足迹</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Hidden Delete Form for Map Popovers -->
+<form id="fp-popup-delete-form" method="post" action="" style="display:none;">
+    
+    <input type="hidden" name="next" value="/book/footprints/">
+</form>
+
+<script id="footprints-data" type="application/json">[{"id": 2, "name": "\u4e1c\u4eac", "country": "\u65e5\u672c", "region": "\u5173\u4e1c", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 35.6762, "longitude": 139.6503, "visit_date": "2026-11-23", "sort_date": "2026-11-23", "notes": "\u4e2d\u76ee\u9ed1\u4e66\u5e97\u5de1\u793c\u3001\u6e05\u6f84\u767d\u6cb3\u624b\u51b2\u5496\u5561\u9986\u4e0e\u508d\u665a\u6674\u7a7a\u5854\u526a\u5f71\u3002", "memories": [], "edit_url": "/book/footprints/2/edit/", "delete_url": "/book/footprints/2/delete/"}, {"id": 1, "name": "\u4eac\u90fd", "country": "\u65e5\u672c", "region": "\u5173\u897f", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 35.0116, "longitude": 135.7681, "visit_date": "2026-11-20", "sort_date": "2026-11-20", "notes": "\u6e05\u6668\u4e03\u70b9\u7684\u5357\u7985\u5bfa\u7ea2\u53f6\u3001\u54f2\u5b66\u7684\u9053\u6563\u6b65\u4e0e\u9e2d\u5ddd\u8fb9\u70ed\u7119\u8336\u62ff\u94c1\u3002", "memories": [{"kind": "post", "kind_label": "\u6587\u7ae0", "title": "\u4eac\u90fd\u79cb\u65e5\u6f2b\u6b65\uff1a\u9e2d\u5ddd\u3001\u54f2\u5b66\u7684\u9053\u4e0e\u7119\u8336\u62ff\u94c1", "date": "2026-11-22", "url": "../post/kyoto_autumn_walk/"}, {"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u4eac\u90fd\u6df1\u79cb\u6f2b\u6b65\u4e0e\u9e2d\u5ddd\u5496\u5561", "date": "2026-11-18", "url": "../?year=2026#event-1"}], "edit_url": "/book/footprints/1/edit/", "delete_url": "/book/footprints/1/delete/"}, {"id": 3, "name": "\u6ce2\u58eb\u987f", "country": "\u7f8e\u56fd", "region": "\u9a6c\u8428\u8bf8\u585e", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 42.3601, "longitude": -71.0589, "visit_date": "2026-07-04", "sort_date": "2026-07-04", "notes": "\u67e5\u5c14\u65af\u6cb3\u590f\u65e5\u9732\u5929\u97f3\u4e50\u4f1a\u3001\u65e7\u4e66\u5e97\u4e0e\u70ed\u817e\u817e\u7684\u9f99\u867e\u5377\u3002", "memories": [{"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u6ce2\u58eb\u987f\u590f\u65e5\u72ec\u7acb\u65e5\u97f3\u4e50\u4f1a\u4e0e\u67e5\u5c14\u65af\u6cb3\u665a\u98ce", "date": "2026-07-04", "url": "../?year=2026#event-3"}], "edit_url": "/book/footprints/3/edit/", "delete_url": "/book/footprints/3/delete/"}, {"id": 4, "name": "\u7279\u7f57\u59c6\u745f", "country": "\u632a\u5a01", "region": "\u5317\u6781\u5708", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 69.6492, "longitude": 18.9553, "visit_date": "2026-02-16", "sort_date": "2026-02-16", "notes": "\u96f6\u4e0b\u516b\u5ea6\u5b88\u5728\u5ce1\u6e7e\u8fb9\u770b\u5230\u6574\u7247\u821e\u52a8\u7684\u7fe1\u7fe0\u8272\u6781\u5149\u3002", "memories": [{"kind": "post", "kind_label": "\u6587\u7ae0", "title": "\u7279\u7f57\u59c6\u745f\u8ffd\u5149\u624b\u8bb0\uff1a\u96f6\u4e0b\u516b\u5ea6\u7684\u6781\u5149\u4e0e\u5ce1\u6e7e", "date": "2026-02-20", "url": "../post/nordic_aurora_note/"}, {"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u7279\u7f57\u59c6\u745f\u6781\u5149\u4e4b\u591c", "date": "2026-02-14", "url": "../?year=2026#event-5"}], "edit_url": "/book/footprints/4/edit/", "delete_url": "/book/footprints/4/delete/"}, {"id": 5, "name": "\u91c7\u5c14\u9a6c\u7279", "country": "\u745e\u58eb", "region": "\u74e6\u83b1\u5dde", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 46.0207, "longitude": 7.7491, "visit_date": "2025-12-23", "sort_date": "2025-12-23", "notes": "\u65e0\u8f66\u96ea\u5c71\u5c0f\u9547\uff0c\u6e05\u6668\u63a8\u7a97\u5c31\u89c1\u91d1\u8272\u9633\u5149\u6d12\u5728\u9a6c\u7279\u6d2a\u5cf0\u3002", "memories": [{"kind": "post", "kind_label": "\u6587\u7ae0", "title": "\u745e\u58eb\u5168\u666f\u5217\u8f66\uff1a\u4ece\u5362\u585e\u6069\u5230\u91c7\u5c14\u9a6c\u7279\u7684\u96ea\u7ebf", "date": "2025-12-26", "url": "../post/swiss_alps_train/"}, {"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u745e\u58eb\u51b0\u5ddd\u5feb\u8f66\uff1a\u4ece\u5362\u585e\u6069\u5230\u91c7\u5c14\u9a6c\u7279", "date": "2025-12-20", "url": "../?year=2025#event-6"}], "edit_url": "/book/footprints/5/edit/", "delete_url": "/book/footprints/5/delete/"}, {"id": 6, "name": "\u5362\u585e\u6069", "country": "\u745e\u58eb", "region": "\u5362\u585e\u6069\u5dde", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 47.0502, "longitude": 8.3093, "visit_date": "2025-12-20", "sort_date": "2025-12-20", "notes": "\u5361\u4f69\u5c14\u6728\u6865\u51ac\u65e5\u8584\u96fe\u4e0e\u5168\u666f\u5217\u8f66\u7684\u8d77\u70b9\u3002", "memories": [{"kind": "post", "kind_label": "\u6587\u7ae0", "title": "\u745e\u58eb\u5168\u666f\u5217\u8f66\uff1a\u4ece\u5362\u585e\u6069\u5230\u91c7\u5c14\u9a6c\u7279\u7684\u96ea\u7ebf", "date": "2025-12-26", "url": "../post/swiss_alps_train/"}, {"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u745e\u58eb\u51b0\u5ddd\u5feb\u8f66\uff1a\u4ece\u5362\u585e\u6069\u5230\u91c7\u5c14\u9a6c\u7279", "date": "2025-12-20", "url": "../?year=2025#event-6"}], "edit_url": "/book/footprints/6/edit/", "delete_url": "/book/footprints/6/delete/"}, {"id": 7, "name": "\u91cc\u65af\u672c", "country": "\u8461\u8404\u7259", "region": "\u91cc\u65af\u672c\u5927\u533a", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 38.7223, "longitude": -9.1393, "visit_date": "2025-08-18", "sort_date": "2025-08-18", "notes": "\u53ee\u5f53\u4f5c\u54cd\u7684\u9ec4\u8272 28 \u8def\u7535\u8f66\u3001\u84dd\u767d\u74f7\u7816\u4e0e\u89c2\u666f\u53f0\u5409\u4ed6\u65e5\u843d\u3002", "memories": [{"kind": "post", "kind_label": "\u6587\u7ae0", "title": "\u91cc\u65af\u672c\u9ec4\u8272\u7535\u8f66\u4e0e\u5927\u897f\u6d0b\u65e5\u843d", "date": "2025-08-21", "url": "../post/lisbon_tram_sunset/"}, {"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u91cc\u65af\u672c\u9ec4\u8272 28 \u8def\u7535\u8f66\u4e0e\u86cb\u631e\u5de1\u793c", "date": "2025-08-15", "url": "../?year=2025#event-8"}], "edit_url": "/book/footprints/7/edit/", "delete_url": "/book/footprints/7/delete/"}, {"id": 8, "name": "\u7687\u540e\u9547", "country": "\u65b0\u897f\u5170", "region": "\u5965\u5854\u54e5", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": -45.0312, "longitude": 168.6626, "visit_date": "2025-03-11", "sort_date": "2025-03-11", "notes": "\u672c\u6d1b\u8499\u5fb7\u5c71\u810a\u5f92\u6b65\u4e0e\u74e6\u5361\u8482\u666e\u6e56\u7554\u5915\u9633\u6c49\u5821\u3002", "memories": [{"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u65b0\u897f\u5170\u7687\u540e\u9547\u5f92\u6b65\u4e0e\u74e6\u5361\u8482\u666e\u6e56\u65e5\u843d", "date": "2025-03-08", "url": "../?year=2025#event-10"}], "edit_url": "/book/footprints/8/edit/", "delete_url": "/book/footprints/8/delete/"}, {"id": 9, "name": "\u8499\u7279\u5229\u5c14", "country": "\u52a0\u62ff\u5927", "region": "\u9b41\u5317\u514b", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 45.5017, "longitude": -73.5673, "visit_date": "2024-11-30", "sort_date": "2024-11-30", "notes": "\u65e7\u6e2f\u9e45\u6bdb\u521d\u96ea\u3001\u6cd5\u5f0f\u6d0b\u8471\u6c64\u4e0e\u70ed\u7ea2\u9152\u3002", "memories": [{"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u8499\u7279\u5229\u5c14\u521d\u96ea\u4e0e\u65e7\u6e2f\u70ed\u7ea2\u9152", "date": "2024-11-28", "url": "../?year=2024#event-12"}], "edit_url": "/book/footprints/9/edit/", "delete_url": "/book/footprints/9/delete/"}, {"id": 10, "name": "\u58a8\u5c14\u672c", "country": "\u6fb3\u5927\u5229\u4e9a", "region": "\u7ef4\u591a\u5229\u4e9a\u5dde", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": -37.8136, "longitude": 144.9631, "visit_date": "2024-09-23", "sort_date": "2024-09-23", "notes": "\u6d82\u9e26\u5df7\u9053\u6fb3\u767d\u5de1\u793c\u4e0e\u5927\u6d0b\u8def\u5341\u4e8c\u95e8\u5f92\u81ea\u9a7e\u3002", "memories": [{"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u58a8\u5c14\u672c\u5496\u5561\u5df7\u9053\u4e0e\u5927\u6d0b\u8def\u81ea\u9a7e", "date": "2024-09-21", "url": "../?year=2024#event-13"}], "edit_url": "/book/footprints/10/edit/", "delete_url": "/book/footprints/10/delete/"}, {"id": 11, "name": "\u5965\u65af\u6c40", "country": "\u7f8e\u56fd", "region": "\u5f97\u514b\u8428\u65af", "visitor": "together", "visitor_label": "\u4e00\u8d77\u53bb\u8fc7", "latitude": 30.2672, "longitude": -97.7431, "visit_date": "2024-07-14", "sort_date": "2024-07-14", "notes": "\u6162\u70e4\u5fb7\u5dde\u725b\u80f8\u8089\u3001\u9ec4\u660f\u6cb3\u5cb8\u4e0e\u7235\u58eb\u56db\u91cd\u594f\u4e4b\u591c\u3002", "memories": [{"kind": "event", "kind_label": "\u62fe\u5149", "title": "\u5965\u65af\u6c40\u73b0\u573a\u7235\u58eb\u4e0e\u5fb7\u5dde\u70df\u718f\u70e4\u8089", "date": "2024-07-13", "url": "../?year=2024#event-14"}], "edit_url": "/book/footprints/11/edit/", "delete_url": "/book/footprints/11/delete/"}, {"id": 12, "name": "\u5e03\u62c9\u683c", "country": "\u6377\u514b", "region": "\u6ce2\u5e0c\u7c73\u4e9a", "visitor": "wanqing", "visitor_label": "\u6f47\u6f47\u53bb\u8fc7", "latitude": 50.0755, "longitude": 14.4378, "visit_date": "2024-04-10", "sort_date": "2024-04-10", "notes": "\u67e5\u7406\u5927\u6865\u6e05\u6668\u8584\u96fe\u3001\u8001\u57ce\u5e7f\u573a\u5929\u6587\u949f\u4e0e\u8857\u5934\u5f26\u4e50\u3002", "memories": [], "edit_url": "/book/footprints/12/edit/", "delete_url": "/book/footprints/12/delete/"}, {"id": 14, "name": "\u6155\u5c3c\u9ed1", "country": "\u5fb7\u56fd", "region": "\u5df4\u4f10\u5229\u4e9a", "visitor": "linzhou", "visitor_label": "\u5065\u5065\u53bb\u8fc7", "latitude": 48.1351, "longitude": 11.582, "visit_date": "2024-03-18", "sort_date": "2024-03-18", "notes": "\u82f1\u56fd\u82b1\u56ed\u6eaa\u8fb9\u51b2\u6d6a\u5c11\u5e74\u3001\u535a\u7269\u9986\u65e5\u4e0e\u9165\u8106\u78b1\u6c34\u7ed3\u9762\u5305\u3002", "memories": [], "edit_url": "/book/footprints/14/edit/", "delete_url": "/book/footprints/14/delete/"}, {"id": 13, "name": "\u6210\u90fd", "country": "\u4e2d\u56fd", "region": "\u56db\u5ddd", "visitor": "wanqing", "visitor_label": "\u6f47\u6f47\u53bb\u8fc7", "latitude": 30.5728, "longitude": 104.0668, "visit_date": "2024-02-05", "sort_date": "2024-02-05", "notes": "\u4eba\u6c11\u516c\u56ed\u7af9\u6905\u76d6\u7897\u8336\u3001\u5927\u718a\u732b\u57fa\u5730\u4e0e\u5df7\u53e3\u7ea2\u6cb9\u6284\u624b\u3002", "memories": [], "edit_url": "/book/footprints/13/edit/", "delete_url": "/book/footprints/13/delete/"}, {"id": 15, "name": "\u53f0\u5317", "country": "\u4e2d\u56fd\u53f0\u6e7e", "region": "\u53f0\u5317", "visitor": "linzhou", "visitor_label": "\u5065\u5065\u53bb\u8fc7", "latitude": 25.033, "longitude": 121.5654, "visit_date": "2024-01-22", "sort_date": "2024-01-22", "notes": "\u5927\u7a3b\u57d5\u8001\u8857\u5915\u9633\u3001\u8c61\u5c71\u4fef\u77b0\u591c\u666f\u4e0e\u591c\u5e02\u73b0\u78e8\u82b1\u751f\u5377\u51b0\u6dc7\u6dcb\u3002", "memories": [], "edit_url": "/book/footprints/15/edit/", "delete_url": "/book/footprints/15/delete/"}]</script>
+
+
+        <footer class="site-footer">
+            <span>拾光手记</span>
+            <span class="footer-sep">·</span>
+            <a href="../posts/">全部文章</a>
+            </footer>
+    </div>
+
+    <!-- Floating Mini BGM Player (Draggable) -->
+    <div id="bgm-bar" class="bgm-bar" aria-label="背景音乐播放器（可拖动）" title="拖动可移动位置">
+        <span class="bgm-drag-handle" aria-hidden="true">⋮⋮</span>
+        <button type="button" id="bgm-play-btn" class="bgm-play-btn" aria-label="播放或暂停">▶</button>
+        <span id="bgm-title" class="bgm-title">晨光八音盒 · Morning Chimes</span>
+        <button type="button" id="bgm-next-btn" class="bgm-next-btn" title="下一首" aria-label="下一首">⏭</button>
+    </div>
+
+    <!-- Photo Lightbox -->
+    <div id="lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="图片放大预览">
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="关闭预览">✕</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+        <script src="../static/js/demo-seed.js"></script>
+    <script src="../static/js/demo-shim.js"></script>
+    <script src="../static/js/book/redesign.js"></script>
+    
+<script src="../static/vendor/map/d3.min.js"></script>
+<script src="../static/vendor/map/topojson-client.min.js"></script>
+<script src="../static/js/book/footprints.js"></script>
+
+</body>
+</html>

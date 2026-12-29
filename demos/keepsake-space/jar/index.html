@@ -1,0 +1,908 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>刻度 · 拾光手记</title>
+    <link rel="icon" type="image/svg+xml" href="../static/favicon/favicon.svg">
+    <link rel="stylesheet" href="../static/css/book/redesign.css">
+    <link rel="stylesheet" href="../static/css/book/highlights/github.css">
+    
+    <script>
+        (function () {
+            var saved = localStorage.getItem('keepsake-theme');
+            var theme = (saved === 'light' || saved === 'dark')
+                ? saved
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <meta name="demo-root" content="../">
+    <meta name="demo-page" content="jar">
+</head>
+<body>
+    
+    <header class="site-header">
+        <div class="site-header-inner">
+            <div class="brand-group">
+                <a href="../" class="brand-link">
+                    <span class="brand-mark">拾</span>
+                    <span>
+                        <div class="brand-title">拾光手记</div>
+                        <div class="brand-sub">Our Little Space</div>
+                    </span>
+                </a>
+                <nav class="main-nav" aria-label="主导航">
+                    <a href="../" class="nav-link">拾光</a>
+                    
+                    
+                    <a href="../together/" class="nav-link">手记</a>
+                    
+                    
+                    
+                    
+                    <a href="../jar/" class="nav-link is-active">刻度</a>
+                    
+                    <a href="../footprints/" class="nav-link">足迹</a>
+                    
+                    
+                    
+                    
+                    <a href="../pet/" class="nav-link">年糕专栏</a>
+                    
+                    
+                    
+                </nav>
+            </div>
+
+            <div class="header-actions">
+                <div class="header-search-wrap" data-header-search>
+                    <button
+                        type="button"
+                        id="header-search-toggle"
+                        class="icon-btn"
+                        title="搜索"
+                        aria-label="搜索"
+                        aria-expanded="false"
+                        aria-controls="header-search-popover"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+                        </svg>
+                    </button>
+                    <div id="header-search-popover" class="header-search-popover" hidden>
+                        <form role="search" method="get" action="../search/" class="header-search-form">
+                            <input
+                                type="search"
+                                id="header-search-input"
+                                name="q"
+                                value=""
+                                placeholder="搜索文章或回忆..."
+                                class="header-search-input"
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+                        </form>
+                    </div>
+                </div>
+                <button type="button" id="theme-toggle" class="icon-btn" title="切换明暗主题" aria-label="切换明暗主题">🌙</button>
+                
+                
+                
+                
+            </div>
+        </div>
+
+        <nav class="mobile-nav" aria-label="移动端导航">
+            <a href="../" class="nav-link">拾光</a>
+            
+            
+            <a href="../together/" class="nav-link">手记</a>
+            
+            
+            
+            
+            <a href="../jar/" class="nav-link is-active">刻度</a>
+            
+            <a href="../footprints/" class="nav-link">足迹</a>
+            
+            
+            
+            
+            <a href="../pet/" class="nav-link">年糕专栏</a>
+            
+            
+            
+        </nav>
+    </header>
+
+    <div class="page-container">
+        
+
+        
+
+<section class="card" style="margin-bottom:1.1rem;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+            <h1 class="serif-heading" style="margin:0;font-size:1.35rem;">刻度</h1>
+            <p class="muted" style="margin:0.25rem 0 0;font-size:0.84rem;">
+                记录生活里的点滴变化与成长刻度 · 共 20 次记录
+            </p>
+        </div>
+        <button type="button" data-modal-open="add-weight-modal" class="btn btn-primary btn-sm">+ 记录体重</button>
+    </div>
+
+    
+    <div class="jar-tabs" style="margin-bottom:0;">
+        <a href="../jar/" class="filter-pill is-active">全部成员</a>
+        
+        <a href="../jar/?player=%E6%9E%97%E8%88%9F" class="filter-pill">林舟</a>
+        
+        <a href="../jar/?player=%E6%99%9A%E6%99%B4" class="filter-pill">晚晴</a>
+        
+    </div>
+    
+</section>
+
+<!-- Per-Person Weight Change Summary Cards -->
+
+<section class="jar-summary-grid">
+    
+    <div class="card card-compact">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <strong style="font-size:0.98rem;display:inline-flex;align-items:center;gap:0.45rem;">
+                <span style="width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+                <span>林舟</span>
+            </strong>
+            <span class="mono" style="font-size:1.05rem;font-weight:700;color:var(--text);">
+                70.4 kg
+            </span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;margin-top:0.55rem;">
+            <span class="badge badge-green">
+                累计 -3.8 kg
+            </span>
+            <span class="badge badge-muted">
+                较上次 -0.9 kg
+            </span>
+        </div>
+
+        <div class="muted" style="display:flex;justify-content:space-between;font-size:0.78rem;margin-top:0.6rem;">
+            <span>目标 70.0 kg</span>
+            <span style="">
+                距目标 0.4 kg (90%)
+            </span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="width:90%;background-color:var(--accent);"></div>
+        </div>
+
+        <div class="muted" style="display:flex;justify-content:space-between;font-size:0.72rem;margin-top:0.5rem;">
+            <span>初始 74.2 kg (2026-06-15)</span>
+            <span>10 次记录</span>
+        </div>
+    </div>
+    
+    <div class="card card-compact">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <strong style="font-size:0.98rem;display:inline-flex;align-items:center;gap:0.45rem;">
+                <span style="width:9px;height:9px;border-radius:50%;background:var(--rose);display:inline-block;"></span>
+                <span>晚晴</span>
+            </strong>
+            <span class="mono" style="font-size:1.05rem;font-weight:700;color:var(--text);">
+                52.0 kg
+            </span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;margin-top:0.55rem;">
+            <span class="badge badge-green">
+                累计 -2.6 kg
+            </span>
+            <span class="badge badge-muted">
+                较上次 -0.5 kg
+            </span>
+        </div>
+
+        <div class="muted" style="display:flex;justify-content:space-between;font-size:0.78rem;margin-top:0.6rem;">
+            <span>目标 52.0 kg</span>
+            <span style="color:var(--accent);font-weight:600;">
+                已达成目标 (100%)
+            </span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="width:100%;background-color:var(--rose);"></div>
+        </div>
+
+        <div class="muted" style="display:flex;justify-content:space-between;font-size:0.72rem;margin-top:0.5rem;">
+            <span>初始 54.6 kg (2026-06-15)</span>
+            <span>10 次记录</span>
+        </div>
+    </div>
+    
+</section>
+
+
+<!-- Per-Person Weight Trend Charts (pure SVG, zero external CDN dependency) -->
+
+
+<section class="card" style="margin-bottom:1.15rem;">
+    <div class="section-header">
+        <h2 class="section-title" style="color:var(--text);display:inline-flex;align-items:center;gap:0.45rem;">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+            <span>林舟 · 体重变化曲线 (kg)</span>
+        </h2>
+        <span class="muted" style="font-size:0.76rem;">虚线：目标 70.0 kg · 累计 -3.8 kg</span>
+    </div>
+    <div class="chart-wrap">
+        <svg viewBox="0 0 560 170" style="width:100%;min-width:360px;height:170px;display:block;">
+            <line x1="46" y1="24" x2="514" y2="24" stroke="var(--border)" stroke-width="1" />
+            <line x1="46" y1="80" x2="514" y2="80" stroke="var(--border)" stroke-width="1" />
+            <line x1="46" y1="136" x2="514" y2="136" stroke="var(--border)" stroke-width="1" />
+            <text x="6" y="28" font-size="11" fill="var(--text-muted)">76.2</text>
+            <text x="6" y="140" font-size="11" fill="var(--text-muted)">68.0</text>
+
+            <line x1="46" y1="108.7" x2="514" y2="108.7" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" />
+            <text x="415" y="108.7" dy="-6" font-size="11" fill="var(--accent)">目标 70.0 kg</text>
+
+            
+            <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="46.0,51.3 98.0,59.5 150.0,66.3 202.0,74.5 254.0,70.4 306.0,82.7 358.0,88.2 410.0,95.0 462.0,90.9 514.0,103.2" />
+            
+            
+            <circle cx="46.0" cy="51.3" r="4.2" fill="var(--accent)">
+                <title>林舟 06/15: 74.2 kg（较上次 首次记录）</title>
+            </circle>
+            
+            <text x="46.0" y="51.3" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">74.2</text>
+            <text x="46.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">06/15</text>
+            
+            
+            <circle cx="98.0" cy="59.5" r="4.2" fill="var(--accent)">
+                <title>林舟 07/05: 73.6 kg（较上次 -0.6 kg）</title>
+            </circle>
+            
+            
+            <circle cx="150.0" cy="66.3" r="4.2" fill="var(--accent)">
+                <title>林舟 07/26: 73.1 kg（较上次 -0.5 kg）</title>
+            </circle>
+            
+            <text x="150.0" y="66.3" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">73.1</text>
+            <text x="150.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">07/26</text>
+            
+            
+            <circle cx="202.0" cy="74.5" r="4.2" fill="var(--accent)">
+                <title>林舟 08/16: 72.5 kg（较上次 -0.6 kg）</title>
+            </circle>
+            
+            
+            <circle cx="254.0" cy="70.4" r="4.2" fill="var(--accent)">
+                <title>林舟 09/06: 72.8 kg（较上次 +0.3 kg）</title>
+            </circle>
+            
+            <text x="254.0" y="70.4" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">72.8</text>
+            <text x="254.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">09/06</text>
+            
+            
+            <circle cx="306.0" cy="82.7" r="4.2" fill="var(--accent)">
+                <title>林舟 09/27: 71.9 kg（较上次 -0.9 kg）</title>
+            </circle>
+            
+            
+            <circle cx="358.0" cy="88.2" r="4.2" fill="var(--accent)">
+                <title>林舟 10/18: 71.5 kg（较上次 -0.4 kg）</title>
+            </circle>
+            
+            <text x="358.0" y="88.2" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">71.5</text>
+            <text x="358.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">10/18</text>
+            
+            
+            <circle cx="410.0" cy="95.0" r="4.2" fill="var(--accent)">
+                <title>林舟 11/08: 71.0 kg（较上次 -0.5 kg）</title>
+            </circle>
+            
+            
+            <circle cx="462.0" cy="90.9" r="4.2" fill="var(--accent)">
+                <title>林舟 11/29: 71.3 kg（较上次 +0.3 kg）</title>
+            </circle>
+            
+            <text x="462.0" y="90.9" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">71.3</text>
+            <text x="462.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">11/29</text>
+            
+            
+            <circle cx="514.0" cy="103.2" r="4.2" fill="var(--accent)">
+                <title>林舟 12/20: 70.4 kg（较上次 -0.9 kg）</title>
+            </circle>
+            
+            <text x="514.0" y="103.2" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">70.4</text>
+            <text x="514.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">12/20</text>
+            
+            
+        </svg>
+    </div>
+</section>
+
+
+
+<section class="card" style="margin-bottom:1.15rem;">
+    <div class="section-header">
+        <h2 class="section-title" style="color:var(--text);display:inline-flex;align-items:center;gap:0.45rem;">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--rose);display:inline-block;"></span>
+            <span>晚晴 · 体重变化曲线 (kg)</span>
+        </h2>
+        <span class="muted" style="font-size:0.76rem;">虚线：目标 52.0 kg · 累计 -2.6 kg</span>
+    </div>
+    <div class="chart-wrap">
+        <svg viewBox="0 0 560 170" style="width:100%;min-width:360px;height:170px;display:block;">
+            <line x1="46" y1="24" x2="514" y2="24" stroke="var(--border)" stroke-width="1" />
+            <line x1="46" y1="80" x2="514" y2="80" stroke="var(--border)" stroke-width="1" />
+            <line x1="46" y1="136" x2="514" y2="136" stroke="var(--border)" stroke-width="1" />
+            <text x="6" y="28" font-size="11" fill="var(--text-muted)">56.6</text>
+            <text x="6" y="140" font-size="11" fill="var(--text-muted)">50.0</text>
+
+            <line x1="46" y1="102.1" x2="514" y2="102.1" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" />
+            <text x="415" y="102.1" dy="-6" font-size="11" fill="var(--accent)">目标 52.0 kg</text>
+
+            
+            <polyline fill="none" stroke="var(--rose)" stroke-width="2.5" points="46.0,57.9 98.0,66.4 150.0,73.2 202.0,78.3 254.0,74.9 306.0,86.8 358.0,91.9 410.0,97.0 462.0,93.6 514.0,102.1" />
+            
+            
+            <circle cx="46.0" cy="57.9" r="4.2" fill="var(--rose)">
+                <title>晚晴 06/15: 54.6 kg（较上次 首次记录）</title>
+            </circle>
+            
+            <text x="46.0" y="57.9" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">54.6</text>
+            <text x="46.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">06/15</text>
+            
+            
+            <circle cx="98.0" cy="66.4" r="4.2" fill="var(--rose)">
+                <title>晚晴 07/05: 54.1 kg（较上次 -0.5 kg）</title>
+            </circle>
+            
+            
+            <circle cx="150.0" cy="73.2" r="4.2" fill="var(--rose)">
+                <title>晚晴 07/26: 53.7 kg（较上次 -0.4 kg）</title>
+            </circle>
+            
+            <text x="150.0" y="73.2" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">53.7</text>
+            <text x="150.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">07/26</text>
+            
+            
+            <circle cx="202.0" cy="78.3" r="4.2" fill="var(--rose)">
+                <title>晚晴 08/16: 53.4 kg（较上次 -0.3 kg）</title>
+            </circle>
+            
+            
+            <circle cx="254.0" cy="74.9" r="4.2" fill="var(--rose)">
+                <title>晚晴 09/06: 53.6 kg（较上次 +0.2 kg）</title>
+            </circle>
+            
+            <text x="254.0" y="74.9" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">53.6</text>
+            <text x="254.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">09/06</text>
+            
+            
+            <circle cx="306.0" cy="86.8" r="4.2" fill="var(--rose)">
+                <title>晚晴 09/27: 52.9 kg（较上次 -0.7 kg）</title>
+            </circle>
+            
+            
+            <circle cx="358.0" cy="91.9" r="4.2" fill="var(--rose)">
+                <title>晚晴 10/18: 52.6 kg（较上次 -0.3 kg）</title>
+            </circle>
+            
+            <text x="358.0" y="91.9" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">52.6</text>
+            <text x="358.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">10/18</text>
+            
+            
+            <circle cx="410.0" cy="97.0" r="4.2" fill="var(--rose)">
+                <title>晚晴 11/08: 52.3 kg（较上次 -0.3 kg）</title>
+            </circle>
+            
+            
+            <circle cx="462.0" cy="93.6" r="4.2" fill="var(--rose)">
+                <title>晚晴 11/29: 52.5 kg（较上次 +0.2 kg）</title>
+            </circle>
+            
+            <text x="462.0" y="93.6" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">52.5</text>
+            <text x="462.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">11/29</text>
+            
+            
+            <circle cx="514.0" cy="102.1" r="4.2" fill="var(--rose)">
+                <title>晚晴 12/20: 52.0 kg（较上次 -0.5 kg）</title>
+            </circle>
+            
+            <text x="514.0" y="102.1" dy="-9" text-anchor="middle" font-size="11" fill="var(--text)">52.0</text>
+            <text x="514.0" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)">12/20</text>
+            
+            
+        </svg>
+    </div>
+</section>
+
+
+
+<!-- Detailed Weight Change Records Table (No Money Columns) -->
+<section class="card table-card">
+    <div class="table-card-header">
+        <strong style="font-size:0.9rem;">
+            全部体重变化明细
+        </strong>
+        <span class="muted" style="font-size:0.78rem;">共 20 条记录</span>
+    </div>
+    
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>爱称</th>
+                    <th>日期</th>
+                    <th>实测体重</th>
+                    <th>较上次变化</th>
+                    <th>目标</th>
+                    <th>距目标</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-12-20</td>
+                    <td class="mono" style="font-weight:600;">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.5 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span style="color:var(--accent);font-weight:500;">已达标</span>
+                        
+                    </td>
+                    <td>精准达成目标刻度 ✨</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-12-20</td>
+                    <td class="mono" style="font-weight:600;">70.4 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.9 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 0.4 kg</span>
+                        
+                    </td>
+                    <td>距离年度目标只差 0.4 kg！</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-11-29</td>
+                    <td class="mono" style="font-weight:600;">52.5 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-rose">+0.2 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 0.5 kg</span>
+                        
+                    </td>
+                    <td>京都每日两万步边吃边走</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-11-29</td>
+                    <td class="mono" style="font-weight:600;">71.3 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-rose">+0.3 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.3 kg</span>
+                        
+                    </td>
+                    <td>京都旅行拉面和抹茶补给</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-11-08</td>
+                    <td class="mono" style="font-weight:600;">52.3 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.3 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 0.3 kg</span>
+                        
+                    </td>
+                    <td>规律饮水与轻食午餐</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-11-08</td>
+                    <td class="mono" style="font-weight:600;">71.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.5 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.0 kg</span>
+                        
+                    </td>
+                    <td>10km 公园跑轻松完赛</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-10-18</td>
+                    <td class="mono" style="font-weight:600;">52.6 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.3 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 0.6 kg</span>
+                        
+                    </td>
+                    <td>秋日山野徒步 12km</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-10-18</td>
+                    <td class="mono" style="font-weight:600;">71.5 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.4 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.5 kg</span>
+                        
+                    </td>
+                    <td>工作日规律早睡早起</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-09-27</td>
+                    <td class="mono" style="font-weight:600;">52.9 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.7 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 0.9 kg</span>
+                        
+                    </td>
+                    <td>连续两周晚间拉伸 + 慢跑</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-09-27</td>
+                    <td class="mono" style="font-weight:600;">71.9 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.9 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.9 kg</span>
+                        
+                    </td>
+                    <td>河滨 8km 慢跑新配速</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-09-06</td>
+                    <td class="mono" style="font-weight:600;">53.6 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-rose">+0.2 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.6 kg</span>
+                        
+                    </td>
+                    <td>朋友聚餐提拉米苏加餐</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-09-06</td>
+                    <td class="mono" style="font-weight:600;">72.8 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-rose">+0.3 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 2.8 kg</span>
+                        
+                    </td>
+                    <td>周末自烤酸种面包碳水小反弹</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-08-16</td>
+                    <td class="mono" style="font-weight:600;">53.4 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.3 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.4 kg</span>
+                        
+                    </td>
+                    <td>骑行 18km 滨海绿道</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-08-16</td>
+                    <td class="mono" style="font-weight:600;">72.5 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.6 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 2.5 kg</span>
+                        
+                    </td>
+                    <td>游泳 1500m 打卡</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-07-26</td>
+                    <td class="mono" style="font-weight:600;">53.7 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.4 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 1.7 kg</span>
+                        
+                    </td>
+                    <td>早起自制希腊酸奶碗</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-07-26</td>
+                    <td class="mono" style="font-weight:600;">73.1 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.5 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 3.1 kg</span>
+                        
+                    </td>
+                    <td>力量训练 + 控糖第一周</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-07-05</td>
+                    <td class="mono" style="font-weight:600;">54.1 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.5 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 2.1 kg</span>
+                        
+                    </td>
+                    <td>普拉提核心课打卡 4 次</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-07-05</td>
+                    <td class="mono" style="font-weight:600;">73.6 kg</td>
+                    <td class="mono">
+                        
+                        <span class="badge badge-green">-0.6 kg</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 3.6 kg</span>
+                        
+                    </td>
+                    <td>波士顿徒步暴走两万步</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">晚晴</td>
+                    <td class="mono muted">2026-06-15</td>
+                    <td class="mono" style="font-weight:600;">54.6 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">首次记录</span>
+                        
+                    </td>
+                    <td class="mono muted">52.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 2.6 kg</span>
+                        
+                    </td>
+                    <td>和林舟一起立下夏日运动约定</td>
+                </tr>
+                
+                <tr>
+                    <td style="font-weight:600;">林舟</td>
+                    <td class="mono muted">2026-06-15</td>
+                    <td class="mono" style="font-weight:600;">74.2 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">首次记录</span>
+                        
+                    </td>
+                    <td class="mono muted">70.0 kg</td>
+                    <td class="mono">
+                        
+                        <span class="muted">差 4.2 kg</span>
+                        
+                    </td>
+                    <td>开始恢复每周三次晨跑</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+    
+</section>
+
+<!-- Quick Add Weight Modal -->
+<div id="add-weight-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="weight-modal-title">
+    <div class="modal-panel">
+        <div class="modal-header">
+            <h3 id="weight-modal-title" class="modal-title">新增体重记录</h3>
+            <button type="button" class="icon-btn" data-modal-close aria-label="关闭">✕</button>
+        </div>
+        <form method="post" action="/book/jar/add/">
+            
+            <input type="hidden" name="next" value="/book/time_machine/">
+            
+            <div class="form-field">
+                <label class="form-label" for="id_player">记录人</label>
+                <select name="player" class="form-control" id="id_player">
+  <option value="1">林舟</option>
+
+  <option value="2">晚晴</option>
+
+</select>
+            </div>
+            
+            <div class="form-field">
+                <label class="form-label" for="id_date">日期</label>
+                <input type="date" name="date" value="2026-12-28" class="form-control" required id="id_date">
+            </div>
+            
+            <div class="form-field">
+                <label class="form-label" for="id_weight">实测体重</label>
+                <input type="number" name="weight" step="0.1" placeholder="例如：63.5" class="form-control" required id="id_weight">
+            </div>
+            
+            <div class="form-field">
+                <label class="form-label" for="id_target">目标体重</label>
+                <input type="number" name="target" step="0.1" placeholder="例如：62.0" class="form-control" required id="id_target">
+            </div>
+            
+            <div class="form-field">
+                <label class="form-label" for="id_unit">单位</label>
+                <select name="unit" maxlength="10" class="form-control" id="id_unit">
+  <option value="kg" selected>kg</option>
+
+  <option value="lb">lb</option>
+
+</select>
+            </div>
+            
+            <div class="form-field">
+                <label class="form-label" for="id_reason">备注（可选）</label>
+                <input type="text" name="reason" placeholder="例如：运动打卡 / 周末大餐" maxlength="1000" class="form-control" id="id_reason">
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn" data-modal-close>取消</button>
+                <button type="submit" class="btn btn-primary">保存记录</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+        <footer class="site-footer">
+            <span>拾光手记</span>
+            <span class="footer-sep">·</span>
+            <a href="../posts/">全部文章</a>
+            </footer>
+    </div>
+
+    <!-- Floating Mini BGM Player (Draggable) -->
+    <div id="bgm-bar" class="bgm-bar" aria-label="背景音乐播放器（可拖动）" title="拖动可移动位置">
+        <span class="bgm-drag-handle" aria-hidden="true">⋮⋮</span>
+        <button type="button" id="bgm-play-btn" class="bgm-play-btn" aria-label="播放或暂停">▶</button>
+        <span id="bgm-title" class="bgm-title">晨光八音盒 · Morning Chimes</span>
+        <button type="button" id="bgm-next-btn" class="bgm-next-btn" title="下一首" aria-label="下一首">⏭</button>
+    </div>
+
+    <!-- Photo Lightbox -->
+    <div id="lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="图片放大预览">
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="关闭预览">✕</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+        <script src="../static/js/demo-seed.js"></script>
+    <script src="../static/js/demo-shim.js"></script>
+    <script src="../static/js/book/redesign.js"></script>
+    
+</body>
+</html>

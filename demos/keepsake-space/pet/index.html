@@ -1,0 +1,823 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>年糕专栏 · 拾光手记</title>
+    <link rel="icon" type="image/svg+xml" href="../static/favicon/favicon.svg">
+    <link rel="stylesheet" href="../static/css/book/redesign.css">
+    <link rel="stylesheet" href="../static/css/book/highlights/github.css">
+    
+    <script>
+        (function () {
+            var saved = localStorage.getItem('keepsake-theme');
+            var theme = (saved === 'light' || saved === 'dark')
+                ? saved
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <meta name="demo-root" content="../">
+    <meta name="demo-page" content="pet">
+</head>
+<body>
+    
+    <header class="site-header">
+        <div class="site-header-inner">
+            <div class="brand-group">
+                <a href="../" class="brand-link">
+                    <span class="brand-mark">拾</span>
+                    <span>
+                        <div class="brand-title">拾光手记</div>
+                        <div class="brand-sub">Our Little Space</div>
+                    </span>
+                </a>
+                <nav class="main-nav" aria-label="主导航">
+                    <a href="../" class="nav-link">拾光</a>
+                    
+                    
+                    <a href="../together/" class="nav-link">手记</a>
+                    
+                    
+                    
+                    
+                    <a href="../jar/" class="nav-link">刻度</a>
+                    
+                    <a href="../footprints/" class="nav-link">足迹</a>
+                    
+                    
+                    
+                    
+                    <a href="../pet/" class="nav-link is-active">年糕专栏</a>
+                    
+                    
+                    
+                </nav>
+            </div>
+
+            <div class="header-actions">
+                <div class="header-search-wrap" data-header-search>
+                    <button
+                        type="button"
+                        id="header-search-toggle"
+                        class="icon-btn"
+                        title="搜索"
+                        aria-label="搜索"
+                        aria-expanded="false"
+                        aria-controls="header-search-popover"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+                        </svg>
+                    </button>
+                    <div id="header-search-popover" class="header-search-popover" hidden>
+                        <form role="search" method="get" action="../search/" class="header-search-form">
+                            <input
+                                type="search"
+                                id="header-search-input"
+                                name="q"
+                                value=""
+                                placeholder="搜索文章或回忆..."
+                                class="header-search-input"
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+                        </form>
+                    </div>
+                </div>
+                <button type="button" id="theme-toggle" class="icon-btn" title="切换明暗主题" aria-label="切换明暗主题">🌙</button>
+                
+                
+                
+                
+            </div>
+        </div>
+
+        <nav class="mobile-nav" aria-label="移动端导航">
+            <a href="../" class="nav-link">拾光</a>
+            
+            
+            <a href="../together/" class="nav-link">手记</a>
+            
+            
+            
+            
+            <a href="../jar/" class="nav-link">刻度</a>
+            
+            <a href="../footprints/" class="nav-link">足迹</a>
+            
+            
+            
+            
+            <a href="../pet/" class="nav-link is-active">年糕专栏</a>
+            
+            
+            
+        </nav>
+    </header>
+
+    <div class="page-container">
+        
+
+        
+<div style="max-width:780px;margin:0 auto;">
+    <!-- Mochi Profile Banner -->
+    <section class="card hero-card" style="margin-bottom:1.15rem;">
+        <div class="hero-top">
+            <div class="couple-identity">
+                <div class="avatar-pair" aria-hidden="true">
+                    <span class="avatar-circle avatar-rose">🐾</span>
+                </div>
+                <div>
+                    <h1 class="hero-names">
+                        <span>年糕专栏</span>
+                    </h1>
+                    <p class="hero-tagline">共记录了 5 条时光 · 2 篇文章</p>
+                </div>
+            </div>
+
+            <div class="timer-box">
+                <div class="timer-label">年糕到家已经</div>
+                <div id="companion-timer" class="timer-value" data-start-date="2025-10-12">计算中...</div>
+                <div class="timer-sub">距离下一个到家纪念日还有 <strong id="next-anniversary-days" style="color:var(--accent);">--</strong></div>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-top:1.05rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div class="filter-bar">
+                <a href="../pet/" class="filter-pill is-active">全部 (7)</a>
+                <a href="../pet/?type=events" class="filter-pill">时光 (5)</a>
+                <a href="../pet/?type=posts" class="filter-pill">文章 (2)</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                <a href="../editor/?book=pet_column" class="btn btn-sm">+ 写一篇</a>
+                <button type="button" class="btn btn-sm btn-primary" data-composer-toggle="timeline-composer" aria-expanded="false">+ 记一条</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hidden-by-default Weibo-style Composer (bound to pet_column) -->
+    
+    <section
+    class="card composer-card"
+    id="timeline-composer"
+    data-timeline-composer
+    data-create-action="/book/timeline/add/"
+    data-today-iso="2026-12-28"
+    data-today-label="12月28日"
+    hidden
+>
+    <div class="composer-edit-banner" data-composer-edit-banner hidden>
+        <span class="badge badge-green">正在编辑时光记录</span>
+    </div>
+
+    <form method="post" action="/book/timeline/add/" class="composer-form" data-shortcut-submit>
+        
+        <input type="hidden" name="next" value="/book/pet_column/">
+        
+        <input type="hidden" name="book_name" value="pet_column">
+        
+
+        <div class="composer-top">
+            <span class="avatar-circle avatar-green composer-avatar" aria-hidden="true">林</span>
+            <div class="composer-fields">
+                <input
+                    type="text"
+                    name="title"
+                    maxlength="100"
+                    class="composer-title-input"
+                    placeholder="加个小标题（可选，留空自动截取首行）"
+                    autocomplete="off"
+                >
+                <textarea
+                    name="description"
+                    rows="6"
+                    required
+                    class="composer-textarea"
+                    data-autogrow
+                    data-char-counter="timeline-char-count"
+                    placeholder="记录这一刻想留住的故事和细节...（支持换行，Ctrl / ⌘ + Enter 快速发布）"
+                ></textarea>
+            </div>
+        </div>
+
+        <div class="composer-date-drawer" data-date-drawer hidden>
+            <div class="composer-date-row">
+                <label class="composer-date-field">
+                    <span>开始日期</span>
+                    <input type="date" name="event_date" value="2026-12-28" class="form-control form-control-sm" data-event-start="1">
+                </label>
+                <label class="composer-multiday-toggle">
+                    <input type="checkbox" data-multiday-toggle>
+                    <span>跨天事件</span>
+                </label>
+                <label class="composer-date-field" data-end-date-wrap hidden>
+                    <span>结束日期</span>
+                    <input type="date" name="end_date" value="2026-12-28" class="form-control form-control-sm" data-event-end="1">
+                </label>
+            </div>
+        </div>
+
+        <div class="composer-category-row" aria-label="选择标签">
+            <span class="composer-mini-label">标签：</span>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="5">
+                <span># 书影</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="7">
+                <span># 吸猫</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="6">
+                <span># 徒步</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="1">
+                <span># 旅行</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="3">
+                <span># 日常</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="2">
+                <span># 纪念日</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="4">
+                <span># 美食</span>
+            </label>
+            
+            <label class="chip-checkbox">
+                <input type="checkbox" name="tags" value="8">
+                <span># 里程碑</span>
+            </label>
+            
+            <input
+                type="text"
+                name="new_tags"
+                class="composer-new-tag-input"
+                placeholder="+ 新标签（逗号分隔）"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="composer-toolbar">
+            <div class="composer-tools-left">
+                <button type="button" class="tool-pill" data-date-drawer-toggle aria-expanded="false" title="选择事件日期">
+                    <span>📅</span>
+                    <span data-date-summary>12月28日</span>
+                </button>
+
+                <div class="emoji-picker-wrap">
+                    <button type="button" class="tool-pill" data-emoji-toggle aria-expanded="false" title="插入表情">
+                        <span>😊</span>
+                        <span>表情</span>
+                    </button>
+                    <div class="emoji-popover" data-emoji-popover hidden>
+                        <div class="emoji-grid">
+                            <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+                            <button type="button" class="emoji-btn" data-emoji="💕">💕</button>
+                            <button type="button" class="emoji-btn" data-emoji="✨">✨</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌸">🌸</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎉">🎉</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎂">🎂</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌅">🌅</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌙">🌙</button>
+                            <button type="button" class="emoji-btn" data-emoji="🍜">🍜</button>
+                            <button type="button" class="emoji-btn" data-emoji="🍰">🍰</button>
+                            <button type="button" class="emoji-btn" data-emoji="☕">☕</button>
+                            <button type="button" class="emoji-btn" data-emoji="🥂">🥂</button>
+                            <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
+                            <button type="button" class="emoji-btn" data-emoji="🚗">🚗</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎬">🎬</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎵">🎵</button>
+                            <button type="button" class="emoji-btn" data-emoji="📷">📷</button>
+                            <button type="button" class="emoji-btn" data-emoji="🐾">🐾</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌈">🌈</button>
+                            <button type="button" class="emoji-btn" data-emoji="💐">💐</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer-tools-right">
+                <span class="composer-counter muted" id="timeline-char-count">0 字</span>
+                <button type="button" class="btn btn-sm" data-composer-close="timeline-composer">收起</button>
+                <button type="submit" class="btn btn-sm btn-primary composer-submit-btn" data-composer-submit-btn>发布时光</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Delete action only shown when editing an existing timeline event -->
+    <form method="post" action="" class="composer-delete-bar" data-composer-delete-form hidden>
+        
+        <input type="hidden" name="next" value="/book/pet_column/">
+        <span class="muted" style="font-size:0.76rem;">不再需要这条记录？</span>
+        <button type="submit" class="btn btn-sm btn-rose" data-composer-delete-btn>删除这条记录</button>
+    </form>
+</section>
+
+
+    <!-- Optional Tag Filter Bar -->
+    
+    <div class="filter-bar" style="margin-bottom:0.85rem;">
+        <a href="../pet/" class="filter-pill is-active">全部标签</a>
+        
+        <a href="../pet/?tag=cat" class="filter-pill"># 吸猫</a>
+        
+        <a href="../pet/?tag=daily" class="filter-pill"># 日常</a>
+        
+        <a href="../pet/?tag=anniversary" class="filter-pill"># 纪念日</a>
+        
+        <a href="../pet/?tag=milestone" class="filter-pill"># 里程碑</a>
+        
+    </div>
+    
+
+    <script type="application/json" id="timeline-all-tags">[{"id":5,"name":"reading","title":"书影"},{"id":7,"name":"cat","title":"吸猫"},{"id":6,"name":"hiking","title":"徒步"},{"id":1,"name":"travel","title":"旅行"},{"id":3,"name":"daily","title":"日常"},{"id":2,"name":"anniversary","title":"纪念日"},{"id":4,"name":"food","title":"美食"},{"id":8,"name":"milestone","title":"里程碑"}]</script>
+
+    <!-- Unified Chronological Feed (Events + Articles grouped by year) -->
+    
+        
+        <details class="year-group year-details" style="margin-top:0.35rem;" open>
+            <summary class="year-divider year-summary">
+                <span class="year-chevron" aria-hidden="true">▸</span>
+                <span class="year-label">2026 年度</span>
+                <span class="year-line"></span>
+                <span class="muted" style="font-size:0.78rem;">4 条</span>
+            </summary>
+            <div class="timeline-track">
+                
+                
+                <article class="card card-compact timeline-item" data-timeline-item="16">
+                    <span class="timeline-dot"></span>
+                    <div class="post-meta timeline-item-head">
+                        <div
+                            class="timeline-meta-left"
+                            data-event-tag-manager
+                            data-event-id="16"
+                            data-filter-base="../pet/"
+                            data-add-url="/book/api/events/16/tags/add/"
+                            data-remove-url-template="/book/api/events/16/tags/0/remove/"
+                        >
+                            <span class="mono">10月12日</span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="2">
+                                <a href="../pet/?tag=anniversary" class="tag-chip-link"># 纪念日</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="2"
+                                    title="移除标签「纪念日」"
+                                    aria-label="移除标签 纪念日"
+                                >×</button>
+                            </span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="7">
+                                <a href="../pet/?tag=cat" class="tag-chip-link"># 吸猫</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="7"
+                                    title="移除标签「吸猫」"
+                                    aria-label="移除标签 吸猫"
+                                >×</button>
+                            </span>
+                            
+                            <div class="inline-tag-adder">
+                                <button type="button" class="tag-add-btn tag-add-btn-subtle" data-open-event-tag-popover aria-expanded="false">+ 标签</button>
+                                <div class="inline-tag-popover" data-event-tag-popover hidden>
+                                    <div class="inline-tag-input-row">
+                                        <input
+                                            type="text"
+                                            class="form-control form-control-sm"
+                                            placeholder="搜索或输入新标签，回车添加..."
+                                            autocomplete="off"
+                                            data-event-tag-input
+                                        >
+                                        <button type="button" class="btn btn-sm btn-primary" data-event-tag-submit>添加</button>
+                                    </div>
+                                    <div class="inline-tag-options" data-event-tag-options></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button
+                                type="button"
+                                class="item-action-btn"
+                                data-event-edit-btn
+                                data-edit-url="/book/timeline/16/edit/"
+                                data-delete-url="/book/timeline/16/delete/"
+                                data-start-date="2026-10-12"
+                                data-end-date="2026-10-12"
+                                data-tag-ids="2,7"
+                                aria-label="编辑这条记录"
+                            >编辑</button>
+                        </div>
+                    </div>
+                    <h2 class="timeline-title">年糕到家一周年！罐头蛋糕派对</h2>
+                    <p class="timeline-desc">一年过去，小家伙从 1.4kg 的巴掌大团子长成了 4.8kg 的蓬松大橘。用主食罐头叠了个迷你蛋糕插上小旗子，三分钟光盘！</p>
+                </article>
+                
+                
+                
+                <article class="card card-compact timeline-item" data-timeline-item="17">
+                    <span class="timeline-dot"></span>
+                    <div class="post-meta timeline-item-head">
+                        <div
+                            class="timeline-meta-left"
+                            data-event-tag-manager
+                            data-event-id="17"
+                            data-filter-base="../pet/"
+                            data-add-url="/book/api/events/17/tags/add/"
+                            data-remove-url-template="/book/api/events/17/tags/0/remove/"
+                        >
+                            <span class="mono">6月28日</span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="3">
+                                <a href="../pet/?tag=daily" class="tag-chip-link"># 日常</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="3"
+                                    title="移除标签「日常」"
+                                    aria-label="移除标签 日常"
+                                >×</button>
+                            </span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="7">
+                                <a href="../pet/?tag=cat" class="tag-chip-link"># 吸猫</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="7"
+                                    title="移除标签「吸猫」"
+                                    aria-label="移除标签 吸猫"
+                                >×</button>
+                            </span>
+                            
+                            <div class="inline-tag-adder">
+                                <button type="button" class="tag-add-btn tag-add-btn-subtle" data-open-event-tag-popover aria-expanded="false">+ 标签</button>
+                                <div class="inline-tag-popover" data-event-tag-popover hidden>
+                                    <div class="inline-tag-input-row">
+                                        <input
+                                            type="text"
+                                            class="form-control form-control-sm"
+                                            placeholder="搜索或输入新标签，回车添加..."
+                                            autocomplete="off"
+                                            data-event-tag-input
+                                        >
+                                        <button type="button" class="btn btn-sm btn-primary" data-event-tag-submit>添加</button>
+                                    </div>
+                                    <div class="inline-tag-options" data-event-tag-options></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button
+                                type="button"
+                                class="item-action-btn"
+                                data-event-edit-btn
+                                data-edit-url="/book/timeline/17/edit/"
+                                data-delete-url="/book/timeline/17/delete/"
+                                data-start-date="2026-06-28"
+                                data-end-date="2026-06-28"
+                                data-tag-ids="3,7"
+                                aria-label="编辑这条记录"
+                            >编辑</button>
+                        </div>
+                    </div>
+                    <h2 class="timeline-title">解锁新技能：听见咖啡磨豆机就跑来监工</h2>
+                    <p class="timeline-desc">每天早上只要磨豆机一响，年糕准时跳上吧台旁边的矮凳，眯着眼睛看手冲水流，顺便提醒我们该开早饭罐头了。</p>
+                </article>
+                
+                
+                
+                <article class="card card-compact card-hover timeline-item timeline-post-item">
+                    <span class="timeline-dot timeline-dot-post"></span>
+                    <div class="post-meta">
+                        <span class="mono">4月18日</span>
+                        <span class="badge badge-rose">长文</span>
+                        <span>· 64 次阅读</span>
+                        
+                        <a href="../pet/?tag=daily" class="tag-pill"># 日常</a>
+                        
+                        <a href="../pet/?tag=cat" class="tag-pill"># 吸猫</a>
+                        
+                    </div>
+                    <h2 class="post-card-title" style="margin-top:0.35rem;">
+                        <a href="../post/mochi_window_diary/">窗台晒太阳与猫抓板评测</a>
+                    </h2>
+                    <p class="post-excerpt">春天的阳光移到了书架左下角，年糕跟着光斑移动的精准度堪比日晷；顺便记录三款猫抓板的真实耐用度。</p>
+                    <div class="post-footer" style="margin-top:0.65rem;">
+                        <span class="muted" style="font-size:0.76rem;">林舟</span>
+                        <a href="../post/mochi_window_diary/" style="font-size:0.84rem;font-weight:500;">阅读全文 →</a>
+                    </div>
+                </article>
+                
+                
+                
+                <article class="card card-compact timeline-item" data-timeline-item="18">
+                    <span class="timeline-dot"></span>
+                    <div class="post-meta timeline-item-head">
+                        <div
+                            class="timeline-meta-left"
+                            data-event-tag-manager
+                            data-event-id="18"
+                            data-filter-base="../pet/"
+                            data-add-url="/book/api/events/18/tags/add/"
+                            data-remove-url-template="/book/api/events/18/tags/0/remove/"
+                        >
+                            <span class="mono">3月15日</span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="7">
+                                <a href="../pet/?tag=cat" class="tag-chip-link"># 吸猫</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="7"
+                                    title="移除标签「吸猫」"
+                                    aria-label="移除标签 吸猫"
+                                >×</button>
+                            </span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="8">
+                                <a href="../pet/?tag=milestone" class="tag-chip-link"># 里程碑</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="8"
+                                    title="移除标签「里程碑」"
+                                    aria-label="移除标签 里程碑"
+                                >×</button>
+                            </span>
+                            
+                            <div class="inline-tag-adder">
+                                <button type="button" class="tag-add-btn tag-add-btn-subtle" data-open-event-tag-popover aria-expanded="false">+ 标签</button>
+                                <div class="inline-tag-popover" data-event-tag-popover hidden>
+                                    <div class="inline-tag-input-row">
+                                        <input
+                                            type="text"
+                                            class="form-control form-control-sm"
+                                            placeholder="搜索或输入新标签，回车添加..."
+                                            autocomplete="off"
+                                            data-event-tag-input
+                                        >
+                                        <button type="button" class="btn btn-sm btn-primary" data-event-tag-submit>添加</button>
+                                    </div>
+                                    <div class="inline-tag-options" data-event-tag-options></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button
+                                type="button"
+                                class="item-action-btn"
+                                data-event-edit-btn
+                                data-edit-url="/book/timeline/18/edit/"
+                                data-delete-url="/book/timeline/18/delete/"
+                                data-start-date="2026-03-15"
+                                data-end-date="2026-03-15"
+                                data-tag-ids="7,8"
+                                aria-label="编辑这条记录"
+                            >编辑</button>
+                        </div>
+                    </div>
+                    <h2 class="timeline-title">年度体检满分通过，兽医夸毛色像奶油烤吐司</h2>
+                    <p class="timeline-desc">全程乖乖缩在航空箱里没有哈气，打完疫苗回家立刻奖励冻干鸡肉粒，下午在阳台上翻着肚皮睡了三个小时。</p>
+                </article>
+                
+                
+            </div>
+        </details>
+        
+        <details class="year-group year-details" style="">
+            <summary class="year-divider year-summary">
+                <span class="year-chevron" aria-hidden="true">▸</span>
+                <span class="year-label">2025 年度</span>
+                <span class="year-line"></span>
+                <span class="muted" style="font-size:0.78rem;">3 条</span>
+            </summary>
+            <div class="timeline-track">
+                
+                
+                <article class="card card-compact timeline-item" data-timeline-item="19">
+                    <span class="timeline-dot"></span>
+                    <div class="post-meta timeline-item-head">
+                        <div
+                            class="timeline-meta-left"
+                            data-event-tag-manager
+                            data-event-id="19"
+                            data-filter-base="../pet/"
+                            data-add-url="/book/api/events/19/tags/add/"
+                            data-remove-url-template="/book/api/events/19/tags/0/remove/"
+                        >
+                            <span class="mono">11月22日</span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="3">
+                                <a href="../pet/?tag=daily" class="tag-chip-link"># 日常</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="3"
+                                    title="移除标签「日常」"
+                                    aria-label="移除标签 日常"
+                                >×</button>
+                            </span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="7">
+                                <a href="../pet/?tag=cat" class="tag-chip-link"># 吸猫</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="7"
+                                    title="移除标签「吸猫」"
+                                    aria-label="移除标签 吸猫"
+                                >×</button>
+                            </span>
+                            
+                            <div class="inline-tag-adder">
+                                <button type="button" class="tag-add-btn tag-add-btn-subtle" data-open-event-tag-popover aria-expanded="false">+ 标签</button>
+                                <div class="inline-tag-popover" data-event-tag-popover hidden>
+                                    <div class="inline-tag-input-row">
+                                        <input
+                                            type="text"
+                                            class="form-control form-control-sm"
+                                            placeholder="搜索或输入新标签，回车添加..."
+                                            autocomplete="off"
+                                            data-event-tag-input
+                                        >
+                                        <button type="button" class="btn btn-sm btn-primary" data-event-tag-submit>添加</button>
+                                    </div>
+                                    <div class="inline-tag-options" data-event-tag-options></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button
+                                type="button"
+                                class="item-action-btn"
+                                data-event-edit-btn
+                                data-edit-url="/book/timeline/19/edit/"
+                                data-delete-url="/book/timeline/19/delete/"
+                                data-start-date="2025-11-22"
+                                data-end-date="2025-11-22"
+                                data-tag-ids="3,7"
+                                aria-label="编辑这条记录"
+                            >编辑</button>
+                        </div>
+                    </div>
+                    <h2 class="timeline-title">第一次主动跳上膝盖踩奶呼噜</h2>
+                    <p class="timeline-desc">入冬降温的晚上，我们在沙发看老电影，年糕自己踩着小碎步钻进毛毯，发出了像小马达一样的呼噜声。</p>
+                </article>
+                
+                
+                
+                <article class="card card-compact card-hover timeline-item timeline-post-item">
+                    <span class="timeline-dot timeline-dot-post"></span>
+                    <div class="post-meta">
+                        <span class="mono">11月12日</span>
+                        <span class="badge badge-rose">长文</span>
+                        <span>· 105 次阅读</span>
+                        
+                        <a href="../pet/?tag=daily" class="tag-pill"># 日常</a>
+                        
+                        <a href="../pet/?tag=cat" class="tag-pill"># 吸猫</a>
+                        
+                        <a href="../pet/?tag=milestone" class="tag-pill"># 里程碑</a>
+                        
+                    </div>
+                    <h2 class="post-card-title" style="margin-top:0.35rem;">
+                        <a href="../post/mochi_first_month/">年糕到家满月观察报告</a>
+                    </h2>
+                    <p class="post-excerpt">从沙发底下的害羞小团子到书房窗台的阳光霸主，整理了年糕满月时的作息表、体重曲线和最爱玩具 Top 3。</p>
+                    <div class="post-footer" style="margin-top:0.65rem;">
+                        <span class="muted" style="font-size:0.76rem;">林舟</span>
+                        <a href="../post/mochi_first_month/" style="font-size:0.84rem;font-weight:500;">阅读全文 →</a>
+                    </div>
+                </article>
+                
+                
+                
+                <article class="card card-compact timeline-item" data-timeline-item="20">
+                    <span class="timeline-dot"></span>
+                    <div class="post-meta timeline-item-head">
+                        <div
+                            class="timeline-meta-left"
+                            data-event-tag-manager
+                            data-event-id="20"
+                            data-filter-base="../pet/"
+                            data-add-url="/book/api/events/20/tags/add/"
+                            data-remove-url-template="/book/api/events/20/tags/0/remove/"
+                        >
+                            <span class="mono">10月12日</span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="7">
+                                <a href="../pet/?tag=cat" class="tag-chip-link"># 吸猫</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="7"
+                                    title="移除标签「吸猫」"
+                                    aria-label="移除标签 吸猫"
+                                >×</button>
+                            </span>
+                            
+                            <span class="tag-chip-editable tag-chip-event" data-tag-id="8">
+                                <a href="../pet/?tag=milestone" class="tag-chip-link"># 里程碑</a>
+                                <button
+                                    type="button"
+                                    class="tag-chip-remove"
+                                    data-remove-event-tag="8"
+                                    title="移除标签「里程碑」"
+                                    aria-label="移除标签 里程碑"
+                                >×</button>
+                            </span>
+                            
+                            <div class="inline-tag-adder">
+                                <button type="button" class="tag-add-btn tag-add-btn-subtle" data-open-event-tag-popover aria-expanded="false">+ 标签</button>
+                                <div class="inline-tag-popover" data-event-tag-popover hidden>
+                                    <div class="inline-tag-input-row">
+                                        <input
+                                            type="text"
+                                            class="form-control form-control-sm"
+                                            placeholder="搜索或输入新标签，回车添加..."
+                                            autocomplete="off"
+                                            data-event-tag-input
+                                        >
+                                        <button type="button" class="btn btn-sm btn-primary" data-event-tag-submit>添加</button>
+                                    </div>
+                                    <div class="inline-tag-options" data-event-tag-options></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button
+                                type="button"
+                                class="item-action-btn"
+                                data-event-edit-btn
+                                data-edit-url="/book/timeline/20/edit/"
+                                data-delete-url="/book/timeline/20/delete/"
+                                data-start-date="2025-10-12"
+                                data-end-date="2025-10-12"
+                                data-tag-ids="7,8"
+                                aria-label="编辑这条记录"
+                            >编辑</button>
+                        </div>
+                    </div>
+                    <h2 class="timeline-title">年糕到家第一天：探头探脑的小奶油团</h2>
+                    <p class="timeline-desc">一双圆溜溜的琥珀色大眼睛，刚出航空箱就先把每个房间的角落巡逻了一遍，最后选中了书房窗台作为专属宝座。</p>
+                </article>
+                
+                
+            </div>
+        </details>
+        
+    
+</div>
+
+
+        <footer class="site-footer">
+            <span>拾光手记</span>
+            <span class="footer-sep">·</span>
+            <a href="../posts/">全部文章</a>
+            </footer>
+    </div>
+
+    <!-- Floating Mini BGM Player (Draggable) -->
+    <div id="bgm-bar" class="bgm-bar" aria-label="背景音乐播放器（可拖动）" title="拖动可移动位置">
+        <span class="bgm-drag-handle" aria-hidden="true">⋮⋮</span>
+        <button type="button" id="bgm-play-btn" class="bgm-play-btn" aria-label="播放或暂停">▶</button>
+        <span id="bgm-title" class="bgm-title">晨光八音盒 · Morning Chimes</span>
+        <button type="button" id="bgm-next-btn" class="bgm-next-btn" title="下一首" aria-label="下一首">⏭</button>
+    </div>
+
+    <!-- Photo Lightbox -->
+    <div id="lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="图片放大预览">
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="关闭预览">✕</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+        <script src="../static/js/demo-seed.js"></script>
+    <script src="../static/js/demo-shim.js"></script>
+    <script src="../static/js/book/redesign.js"></script>
+    
+</body>
+</html>

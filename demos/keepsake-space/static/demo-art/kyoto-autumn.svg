@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Kyoto Autumn Maple Walk">
+  <defs>
+    <linearGradient id="ksky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7efe4"/>
+      <stop offset="100%" stop-color="#edd5be"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87a9b8"/>
+      <stop offset="100%" stop-color="#4e7385"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#ksky)"/>
+  <circle cx="620" cy="110" r="44" fill="#fffaf0" opacity="0.9"/>
+  <path d="M0 245 Q210 180 420 225 T800 205 L800 300 L0 300 Z" fill="#90a58b" opacity="0.55"/>
+  <path d="M0 280 L800 280 L800 420 L0 420 Z" fill="url(#river)"/>
+  <g fill="#e6dfd3">
+    <ellipse cx="220" cy="340" rx="34" ry="12"/>
+    <ellipse cx="320" cy="352" rx="38" ry="13"/>
+    <ellipse cx="430" cy="342" rx="36" ry="12"/>
+    <ellipse cx="545" cy="356" rx="40" ry="13"/>
+  </g>
+  <g fill="#c94c38" opacity="0.92">
+    <circle cx="110" cy="120" r="68"/><circle cx="190" cy="105" r="56"/>
+    <circle cx="255" cy="140" r="48"/><circle cx="670" cy="145" r="62"/>
+    <circle cx="745" cy="120" r="54"/>
+  </g>
+  <g fill="#e07a5f" opacity="0.86">
+    <circle cx="150" cy="155" r="46"/><circle cx="710" cy="175" r="44"/>
+  </g>
+  <g fill="#d6453a" opacity="0.75">
+    <ellipse cx="360" cy="210" rx="7" ry="4" transform="rotate(-24 360 210)"/>
+    <ellipse cx="470" cy="175" rx="6" ry="3.5" transform="rotate(18 470 175)"/>
+    <ellipse cx="520" cy="245" rx="7" ry="4" transform="rotate(-12 520 245)"/>
+  </g>
+  <path d="M165 280 L178 165 M715 280 L702 185" stroke="#5b3e31" stroke-width="10" stroke-linecap="round"/>
+  <text x="44" y="396" font-family="Georgia, serif" font-size="14" fill="#f2f6f8" opacity="0.9">Kamo River Stepping Stones · Kyoto Autumn</text>
+</svg>

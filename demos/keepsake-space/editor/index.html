@@ -1,0 +1,484 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>写一篇新文章 · 拾光手记</title>
+    <link rel="icon" type="image/svg+xml" href="../static/favicon/favicon.svg">
+    <link rel="stylesheet" href="../static/css/book/redesign.css">
+    <link rel="stylesheet" href="../static/css/book/highlights/github.css">
+    
+    <script>
+        (function () {
+            var saved = localStorage.getItem('keepsake-theme');
+            var theme = (saved === 'light' || saved === 'dark')
+                ? saved
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <meta name="demo-root" content="../">
+    <meta name="demo-page" content="editor">
+</head>
+<body>
+    
+    <header class="site-header">
+        <div class="site-header-inner">
+            <div class="brand-group">
+                <a href="../" class="brand-link">
+                    <span class="brand-mark">拾</span>
+                    <span>
+                        <div class="brand-title">拾光手记</div>
+                        <div class="brand-sub">Our Little Space</div>
+                    </span>
+                </a>
+                <nav class="main-nav" aria-label="主导航">
+                    <a href="../" class="nav-link">拾光</a>
+                    
+                    
+                    <a href="../together/" class="nav-link is-active">手记</a>
+                    
+                    
+                    
+                    
+                    <a href="../jar/" class="nav-link">刻度</a>
+                    
+                    <a href="../footprints/" class="nav-link">足迹</a>
+                    
+                    
+                    
+                    
+                    <a href="../pet/" class="nav-link">年糕专栏</a>
+                    
+                    
+                    
+                </nav>
+            </div>
+
+            <div class="header-actions">
+                <div class="header-search-wrap" data-header-search>
+                    <button
+                        type="button"
+                        id="header-search-toggle"
+                        class="icon-btn"
+                        title="搜索"
+                        aria-label="搜索"
+                        aria-expanded="false"
+                        aria-controls="header-search-popover"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+                        </svg>
+                    </button>
+                    <div id="header-search-popover" class="header-search-popover" hidden>
+                        <form role="search" method="get" action="../search/" class="header-search-form">
+                            <input
+                                type="search"
+                                id="header-search-input"
+                                name="q"
+                                value=""
+                                placeholder="搜索文章或回忆..."
+                                class="header-search-input"
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+                        </form>
+                    </div>
+                </div>
+                <button type="button" id="theme-toggle" class="icon-btn" title="切换明暗主题" aria-label="切换明暗主题">🌙</button>
+                
+                
+                
+                
+            </div>
+        </div>
+
+        <nav class="mobile-nav" aria-label="移动端导航">
+            <a href="../" class="nav-link">拾光</a>
+            
+            
+            <a href="../together/" class="nav-link is-active">手记</a>
+            
+            
+            
+            
+            <a href="../jar/" class="nav-link">刻度</a>
+            
+            <a href="../footprints/" class="nav-link">足迹</a>
+            
+            
+            
+            
+            <a href="../pet/" class="nav-link">年糕专栏</a>
+            
+            
+            
+        </nav>
+    </header>
+
+    <div class="page-container">
+        
+
+        
+<div
+    class="editor-page"
+    data-post-editor
+    data-preview-url="/book/api/markdown-preview/"
+    data-tag-create-url="/book/api/tags/create/"
+    data-draft-key="keepsake-draft-new"
+>
+    <!-- Local Draft Restore Banner -->
+    <div class="alert editor-draft-banner" data-draft-banner hidden>
+        <span data-draft-banner-text>检测到未发布的本地草稿，是否恢复？</span>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" data-draft-restore>恢复草稿</button>
+            <button type="button" class="btn btn-sm" data-draft-discard>忽略</button>
+        </div>
+    </div>
+
+    <form
+        method="post"
+        action="/book/post/new/"
+        class="editor-form"
+        data-editor-form
+    >
+        
+        <input type="hidden" name="book_name" value="together">
+        <input type="hidden" name="new_tags" value="" data-editor-new-tags>
+
+        <!-- Sticky Top Action Bar -->
+        <div class="editor-topbar card card-compact">
+            <div class="editor-topbar-left">
+                
+                <a href="../together/" class="btn btn-sm">← 返回列表</a>
+                
+                <span class="editor-save-status muted" data-draft-status>草稿自动保存</span>
+            </div>
+
+            <div class="editor-mode-switch" role="tablist" aria-label="编辑视图模式">
+                <button type="button" class="mode-btn is-active" data-editor-mode="write" role="tab" aria-selected="true">编辑</button>
+                <button type="button" class="mode-btn" data-editor-mode="split" role="tab" aria-selected="false">分栏</button>
+                <button type="button" class="mode-btn" data-editor-mode="preview" role="tab" aria-selected="false">预览</button>
+            </div>
+
+            <div class="editor-topbar-right">
+                <span class="editor-stats muted" data-editor-stats>0 字 · 约 1 分钟</span>
+                <button type="submit" class="btn btn-sm btn-primary">发布文章</button>
+            </div>
+        </div>
+
+        
+
+        <!-- Main Writing Canvas -->
+        <div class="card editor-canvas">
+            <!-- Serif Borderless Title -->
+            <input
+                type="text"
+                name="title"
+                value=""
+                maxlength="70"
+                required
+                class="editor-title-input"
+                placeholder="输入文章标题..."
+                autocomplete="off"
+                data-editor-title
+            >
+
+            <!-- Interactive Chip Tag Picker -->
+            <div class="editor-tags-bar" data-editor-tag-picker>
+                <span class="editor-tags-label muted">标签</span>
+                <div class="editor-selected-tags" data-selected-tags>
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                </div>
+
+                <div class="editor-tag-input-wrap">
+                    <input
+                        type="text"
+                        class="editor-tag-input"
+                        placeholder="+ 添加或新建标签（回车确认）"
+                        autocomplete="off"
+                        data-editor-tag-input
+                    >
+                    <div class="tag-suggest-popover" data-editor-tag-suggestions hidden></div>
+                </div>
+
+                <script type="application/json" data-editor-all-tags>[{"id":5,"name":"reading","title":"书影"},{"id":7,"name":"cat","title":"吸猫"},{"id":6,"name":"hiking","title":"徒步"},{"id":1,"name":"travel","title":"旅行"},{"id":3,"name":"daily","title":"日常"},{"id":2,"name":"anniversary","title":"纪念日"},{"id":4,"name":"food","title":"美食"},{"id":8,"name":"milestone","title":"里程碑"}]</script>
+            </div>
+
+            
+            <div class="editor-quick-tags" data-editor-quick-tags>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="5"
+                    data-quick-tag-title="书影"
+                ># 书影</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="7"
+                    data-quick-tag-title="吸猫"
+                ># 吸猫</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="6"
+                    data-quick-tag-title="徒步"
+                ># 徒步</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="1"
+                    data-quick-tag-title="旅行"
+                ># 旅行</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="3"
+                    data-quick-tag-title="日常"
+                ># 日常</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="2"
+                    data-quick-tag-title="纪念日"
+                ># 纪念日</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="4"
+                    data-quick-tag-title="美食"
+                ># 美食</button>
+                
+                <button
+                    type="button"
+                    class="quick-tag-btn"
+                    data-quick-tag-id="8"
+                    data-quick-tag-title="里程碑"
+                ># 里程碑</button>
+                
+            </div>
+            
+
+            <!-- Markdown Formatting Toolbar -->
+            <div class="md-toolbar" role="toolbar" aria-label="Markdown 格式工具栏">
+                <button type="button" class="md-tool-btn" data-md-action="h2" title="二级标题">H2</button>
+                <button type="button" class="md-tool-btn" data-md-action="h3" title="三级标题">H3</button>
+                <span class="md-tool-sep"></span>
+                <button type="button" class="md-tool-btn" data-md-action="bold" title="加粗 (Ctrl/⌘ + B)"><strong>B</strong></button>
+                <button type="button" class="md-tool-btn" data-md-action="italic" title="斜体 (Ctrl/⌘ + I)"><em>I</em></button>
+                <button type="button" class="md-tool-btn" data-md-action="strike" title="删除线"><s>S</s></button>
+                <span class="md-tool-sep"></span>
+                <button type="button" class="md-tool-btn" data-md-action="quote" title="引用">“</button>
+                <button type="button" class="md-tool-btn" data-md-action="ul" title="无序列表">• 列表</button>
+                <button type="button" class="md-tool-btn" data-md-action="ol" title="有序列表">1. 列表</button>
+                <button type="button" class="md-tool-btn" data-md-action="code" title="代码块">&lt;/&gt;</button>
+                <button type="button" class="md-tool-btn" data-md-action="hr" title="分割线">—</button>
+                <span class="md-tool-sep"></span>
+                <button type="button" class="md-tool-btn" data-md-action="link" title="插入链接">🔗 链接</button>
+                <button type="button" class="md-tool-btn" data-md-popover-toggle="image-insert-popover" title="插入图片或 Google Photos">🖼️ 插图</button>
+                <div class="emoji-picker-wrap">
+                    <button type="button" class="md-tool-btn" data-emoji-toggle aria-expanded="false" title="插入表情">😊</button>
+                    <div class="emoji-popover" data-emoji-popover hidden>
+                        <div class="emoji-grid">
+                            <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+                            <button type="button" class="emoji-btn" data-emoji="💕">💕</button>
+                            <button type="button" class="emoji-btn" data-emoji="✨">✨</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌸">🌸</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎉">🎉</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎂">🎂</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌅">🌅</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌙">🌙</button>
+                            <button type="button" class="emoji-btn" data-emoji="🍜">🍜</button>
+                            <button type="button" class="emoji-btn" data-emoji="🍰">🍰</button>
+                            <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
+                            <button type="button" class="emoji-btn" data-emoji="📷">📷</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎬">🎬</button>
+                            <button type="button" class="emoji-btn" data-emoji="🎵">🎵</button>
+                            <button type="button" class="emoji-btn" data-emoji="🌈">🌈</button>
+                            <button type="button" class="emoji-btn" data-emoji="💐">💐</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Photos / Image Insert Helper Drawer -->
+            <div class="md-insert-drawer" id="image-insert-popover" hidden>
+                <div class="md-insert-grid">
+                    <div class="form-field" style="margin-bottom:0;grid-column:span 2;">
+                        <label class="form-label">图片链接或 Google Photos 分享链接</label>
+                        <input type="url" class="form-control form-control-sm" data-img-url placeholder="https://.../photo.jpg">
+                    </div>
+                    <div class="form-field" style="margin-bottom:0;">
+                        <label class="form-label">描述（普通图片可选）</label>
+                        <input type="text" class="form-control form-control-sm" data-img-alt placeholder="例如：海边日落">
+                    </div>
+                    <div class="form-field" style="margin-bottom:0;">
+                        <label class="form-label">尺寸（Google Photos 可选，宽×高）</label>
+                        <div style="display:flex;gap:0.35rem;align-items:center;">
+                            <input type="number" class="form-control form-control-sm" data-img-w placeholder="宽">
+                            <span class="muted">×</span>
+                            <input type="number" class="form-control form-control-sm" data-img-h placeholder="高">
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.65rem;">
+                    <button type="button" class="btn btn-sm" data-md-popover-close>取消</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-img-insert-confirm>插入到正文</button>
+                </div>
+            </div>
+
+            <!-- Split / Write / Preview Workspace -->
+            <div class="editor-panes is-mode-write" data-editor-panes>
+                <div class="editor-write-pane">
+                    <textarea
+                        name="body"
+                        required
+                        class="editor-body-textarea"
+                        placeholder="开始写下今天的故事吧...&#10;&#10;支持 Markdown 语法（标题、加粗、引用、代码块、表格），直接粘贴 Google Photos 分享链接也会自动渲染成照片 ✨"
+                        data-editor-body
+                    ></textarea>
+                </div>
+                <div class="editor-preview-pane" data-editor-preview-pane>
+                    <div class="editor-preview-head muted">
+                        <span>实时预览</span>
+                        <span data-preview-status></span>
+                    </div>
+                    <div class="prose editor-preview-content" data-editor-preview-content>
+                        <p class="muted">输入正文后这里将实时展示排版效果...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Publish Settings -->
+        <div class="card card-compact editor-settings">
+            <div class="editor-settings-row">
+                <div class="form-field" style="margin-bottom:0;">
+                    <label class="form-label" for="id_editor_book">所属栏目</label>
+                    <select name="book" id="id_editor_book" class="form-control">
+                        
+                        <option value="1" selected>手记</option>
+                        
+                        <option value="2">刻度</option>
+                        
+                        <option value="3">年糕专栏</option>
+                        
+                    </select>
+                </div>
+
+                <div class="form-field" style="margin-bottom:0;">
+                    <label class="form-label" for="id_editor_date">文章日期</label>
+                    <input
+                        type="date"
+                        name="post_date"
+                        id="id_editor_date"
+                        value="2026-12-28"
+                        class="form-control"
+                    >
+                </div>
+            </div>
+
+            <details class="editor-advanced">
+                <summary class="editor-advanced-summary">更多设置（自定义短名 / 烟花彩蛋 / 摘要）</summary>
+                <div class="form-row-2" style="margin-top:0.8rem;">
+                    <div class="form-field" style="margin-bottom:0;">
+                        <label class="form-label" for="id_editor_name">英文短名 Name / Slug（留空自动翻译）</label>
+                        <input
+                            type="text"
+                            name="name"
+                            id="id_editor_name"
+                            value=""
+                            maxlength="50"
+                            class="form-control"
+                            placeholder="如 anniversary_2026 或 birthday_2026 可触发烟花"
+                        >
+                    </div>
+                    <div class="form-field" style="margin-bottom:0;">
+                        <label class="form-label" for="id_editor_excerpt">文章摘要（留空自动从正文截取）</label>
+                        <input
+                            type="text"
+                            name="excerpt"
+                            id="id_editor_excerpt"
+                            value=""
+                            maxlength="200"
+                            class="form-control"
+                            placeholder="留空自动生成摘要..."
+                        >
+                    </div>
+                </div>
+                
+            </details>
+
+            <div class="editor-bottom-actions">
+                <div></div>
+                <div style="display:flex;gap:0.55rem;align-items:center;">
+                    <span class="muted" style="font-size:0.76rem;">Ctrl / ⌘ + Enter 快速提交</span>
+                    <button type="submit" class="btn btn-primary">发布文章</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+
+
+        <footer class="site-footer">
+            <span>拾光手记</span>
+            <span class="footer-sep">·</span>
+            <a href="../posts/">全部文章</a>
+            </footer>
+    </div>
+
+    <!-- Floating Mini BGM Player (Draggable) -->
+    <div id="bgm-bar" class="bgm-bar" aria-label="背景音乐播放器（可拖动）" title="拖动可移动位置">
+        <span class="bgm-drag-handle" aria-hidden="true">⋮⋮</span>
+        <button type="button" id="bgm-play-btn" class="bgm-play-btn" aria-label="播放或暂停">▶</button>
+        <span id="bgm-title" class="bgm-title">晨光八音盒 · Morning Chimes</span>
+        <button type="button" id="bgm-next-btn" class="bgm-next-btn" title="下一首" aria-label="下一首">⏭</button>
+    </div>
+
+    <!-- Photo Lightbox -->
+    <div id="lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="图片放大预览">
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="关闭预览">✕</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+        <script src="../static/js/demo-seed.js"></script>
+    <script src="../static/js/demo-shim.js"></script>
+    <script src="../static/js/book/redesign.js"></script>
+    
+</body>
+</html>

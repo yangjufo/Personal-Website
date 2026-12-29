@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Seaside Sunset Anniversary">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283655"/>
+      <stop offset="52%" stop-color="#d88278"/>
+      <stop offset="100%" stop-color="#f6cfa4"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#49688d"/>
+      <stop offset="100%" stop-color="#21344d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="270" fill="url(#sky)"/>
+  <circle cx="520" cy="215" r="56" fill="#fff1cc" opacity="0.92"/>
+  <circle cx="520" cy="215" r="84" fill="#ffe2a8" opacity="0.22"/>
+  <rect y="255" width="800" height="165" fill="url(#sea)"/>
+  <g fill="#ffdca8" opacity="0.45">
+    <rect x="465" y="274" width="110" height="4" rx="2"/>
+    <rect x="480" y="290" width="82" height="3.5" rx="2"/>
+    <rect x="492" y="306" width="58" height="3" rx="2"/>
+    <rect x="504" y="322" width="36" height="2.5" rx="2"/>
+  </g>
+  <path d="M0 320 Q180 296 360 325 T800 315 L800 420 L0 420 Z" fill="#1b2636" opacity="0.88"/>
+  <g transform="translate(150 286)">
+    <rect x="0" y="38" width="160" height="8" rx="4" fill="#e9e2d6" opacity="0.9"/>
+    <rect x="26" y="10" width="28" height="28" rx="6" fill="#f7f4ee"/>
+    <path d="M54 16 C64 16 64 30 54 30" fill="none" stroke="#f7f4ee" stroke-width="3.5"/>
+    <rect x="86" y="12" width="28" height="26" rx="6" fill="#f4d5d5"/>
+    <path d="M114 18 C124 18 124 30 114 30" fill="none" stroke="#f4d5d5" stroke-width="3.5"/>
+    <path d="M36 4 Q32 -4 38 -10 M46 4 Q42 -4 48 -10 M96 6 Q92 -2 98 -8 M106 6 Q102 -2 108 -8" fill="none" stroke="#fff6e6" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  </g>
+  <g fill="#fff8e8" opacity="0.85">
+    <circle cx="130" cy="70" r="2.2"/><circle cx="210" cy="48" r="1.6"/>
+    <circle cx="315" cy="82" r="2"/><circle cx="660" cy="64" r="2.3"/>
+    <circle cx="715" cy="108" r="1.5"/>
+  </g>
+  <text x="48" y="392" font-family="Georgia, serif" font-size="14" fill="#d9e2ec" opacity="0.85">Two Years by the Coast · Keepsake Editorial Illustration</text>
+</svg>
