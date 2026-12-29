@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>足迹 · Travel Atlas Interactive Demo</title>
+  <meta name="description" content="极简留白风个人旅行足迹地图与游记手账，支持 2D 精细底图与 3D 地球切换、多维数据统计与时间轴回放。" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta id="metaThemeColor" name="theme-color" content="#FAFAFB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="足迹" />
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('travel_atlas_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        var mt = document.getElementById('metaThemeColor');
+        if (mt) mt.setAttribute('content', '#0D1015');
+      }
+    } catch (e) {}
+  </script>
+  <script type="module" crossorigin src="./assets/index-TZNZsM3d.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BuRRnOwF.css">
+</head>
+<body class="m-0 p-0 antialiased">
+  <div id="atlasApp" class="atlas-minimal flex flex-col" data-theme="light">
+
+    <!-- GLOBAL ERROR / NOTICE BANNER -->
+    <div id="errorBanner" role="alert" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-lg w-[calc(100%-32px)] glass-pill px-4 py-3 rounded-2xl border border-[var(--c-visited)] flex items-start justify-between gap-3">
+      <div class="text-xs leading-relaxed">
+        <div class="font-semibold" style="color:var(--c-visited);">操作提示</div>
+        <div id="errorBannerText" class="text-[var(--ink-secondary)] mt-0.5 break-words"></div>
+      </div>
+      <button id="errorBannerClose" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] px-1" aria-label="关闭提示">✕</button>
+    </div>
+
+    <!-- NATIVE PULL-TO-REFRESH FLOATING PILL -->
+    <div id="ptrIndicator" role="status" aria-live="polite" aria-hidden="true" class="ptr-pill glass-pill app-chrome-noselect">
+      <svg id="ptrArrowIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+      </svg>
+      <svg id="ptrSpinIcon" class="hidden ptr-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+      </svg>
+      <span id="ptrLabel" class="text-xs font-medium whitespace-nowrap">下拉刷新</span>
+    </div>
+
+    <!-- PRIVATE ACCESS GATE (Shown while checking auth, signed out, or unauthorized account) -->
+    <section id="authGate" class="flex-1 h-full min-h-0 overflow-y-auto clean-scroll flex items-center justify-center p-6">
+      <div class="surface-card rounded-3xl max-w-md w-full p-8 sm:p-10 text-center space-y-6">
+        <img src="./icon-192.png" alt="足迹应用图标" class="mx-auto w-20 h-20 rounded-[22px] shadow-md" />
+
+        <div class="space-y-2">
+          <div class="text-xs tracking-[0.18em] uppercase text-[var(--ink-muted)]">Personal Travel Atlas</div>
+          <h1 class="text-3xl font-semibold tracking-tight">足迹</h1>
+          <p id="authGateMessage" class="text-sm text-[var(--ink-secondary)] leading-relaxed pt-1">
+            私密个人旅行图志。请登录你的 Google 账号以查看足迹地图、时间轴与旅行手记。
+          </p>
+        </div>
+
+        <!-- Loading state -->
+        <div id="authLoadingState" class="py-2 text-xs text-[var(--ink-muted)]">正在验证登录状态…</div>
+
+        <!-- Sign-in action -->
+        <div id="authSignInActions" class="hidden space-y-3 pt-1">
+          <button id="googleSignInBtn" class="btn-primary-min w-full py-2.5 px-5 text-sm flex items-center justify-center gap-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.42-.18-2.09H12z"/>
+              <path fill="#4285F4" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.3-2.56c-.91.61-2.08.98-3.32.98-2.55 0-4.72-1.72-5.49-4.04H3.1v2.64C4.75 19.86 8.11 22 12 22z"/>
+              <path fill="#FBBC05" d="M6.51 13.96A5.96 5.96 0 0 1 6.2 12c0-.68.12-1.34.31-1.96V7.4H3.1A9.98 9.98 0 0 0 2 12c0 1.61.39 3.14 1.1 4.6l3.41-2.64z"/>
+              <path fill="#34A853" d="M12 6c1.47 0 2.79.5 3.83 1.49l2.87-2.87C16.95 2.99 14.7 2 12 2 8.11 2 4.75 4.14 3.1 7.4l3.41 2.64C7.28 7.72 9.45 6 12 6z"/>
+            </svg>
+            <span>Sign in with Google</span>
+          </button>
+
+          <a id="openInBrowserLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden block w-full btn-minimal py-2 px-4 text-xs text-center">
+            Open in Browser to Sign In ↗
+          </a>
+        </div>
+
+        <!-- Unauthorized account state -->
+        <div id="authDeniedActions" class="hidden space-y-3 pt-1">
+          <div id="authDeniedEmail" class="text-xs px-3 py-2 rounded-xl bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"></div>
+          <button id="switchAccountBtn" class="btn-minimal w-full py-2.5 px-5 text-xs font-medium">
+            退出并切换账号
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN AUTHENTICATED CHROME APP SHELL -->
+    <div id="appShell" data-mobile-tab="map" class="hidden flex-1 flex flex-col">
+
+      <!-- 1. NATIVE STICKY APP TOPBAR -->
+      <header class="app-topbar app-chrome-noselect shrink-0 px-3.5 sm:px-8 pb-2 sm:pb-3 w-full">
+        <div class="max-w-[1520px] w-full mx-auto">
+          <div class="flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <img src="./favicon.svg" alt="" class="w-6 h-6 sm:w-7 sm:h-7 rounded-[7px] shrink-0" />
+              <div class="flex items-baseline gap-2.5 min-w-0">
+                <h1 class="text-[17px] sm:text-[23px] font-semibold tracking-tight leading-none shrink-0">足迹</h1>
+                <span class="text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] hidden md:inline truncate">
+                  Personal Travel Atlas
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button id="installPwaBtn" class="hidden btn-minimal px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1 whitespace-nowrap font-medium" style="color:var(--c-lived); border-color:var(--c-lived);" title="安装为独立 Chrome 应用">
+                <span aria-hidden="true">⬇</span>
+                <span>安装 App</span>
+              </button>
+              <button id="openInsightsBtn" class="hidden sm:flex btn-minimal px-3 py-1.5 text-xs items-center gap-1 whitespace-nowrap" title="查看详细旅行数据统计">
+                <span aria-hidden="true">◔</span>
+                <span>统计</span>
+              </button>
+              <button id="exportJsonBtn" class="btn-minimal px-2.5 sm:px-3 py-1.5 text-xs whitespace-nowrap" title="导出全部足迹为 JSON 备份">
+                <span class="sm:hidden">备份</span>
+                <span class="hidden sm:inline">导出备份</span>
+              </button>
+              <button id="themeToggleBtn" class="btn-minimal px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap" title="切换浅色 / 深色模式" aria-label="切换浅色或深色模式">
+                <span id="themeIcon" class="text-[var(--ink-primary)] font-medium leading-none" aria-hidden="true">☀</span>
+                <span id="themeLabel" class="hidden sm:inline">浅色</span>
+              </button>
+              <button id="openAddModalBtn" class="hidden sm:flex btn-primary-min px-4 py-1.5 text-xs items-center gap-1.5 whitespace-nowrap">
+                <span>＋</span>
+                <span>记录足迹</span>
+              </button>
+              <button id="signOutBtn" class="btn-minimal px-2 sm:px-3 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap" title="退出登录" aria-label="退出登录">
+                <span id="userBadge" class="w-4 h-4 rounded-full bg-[var(--bg-subtle)] inline-flex items-center justify-center text-[10px] font-semibold">Y</span>
+                <span class="hidden sm:inline">退出</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. DESKTOP 5-COL KPI STRIP (Mobile uses dedicated native 统计 Tab + sleek 1-line summary bar) -->
+          <section id="desktopKpiSection" aria-label="旅行统计概览" class="hidden sm:grid mt-2.5 py-3 px-6 surface-card rounded-2xl sm:grid-cols-3 lg:grid-cols-5 gap-y-3 gap-x-6">
+            <button type="button" data-open-insights="countries" class="text-left flex flex-col min-w-0 lg:border-r border-[var(--border-hairline)] lg:pr-4 group cursor-pointer">
+              <span class="text-xs text-[var(--ink-muted)]">国家与大洲</span>
+              <div class="flex items-baseline gap-1 mt-1 min-w-0">
+                <span id="statCountries" class="text-[27px] font-light num-tabular leading-none whitespace-nowrap">0</span>
+                <span class="text-xs text-[var(--ink-muted)] whitespace-nowrap">国</span>
+              </div>
+              <span id="statWorldPct" class="text-xs font-medium mt-1.5 whitespace-nowrap truncate" style="color:var(--c-visited);">0 大洲 · 0% 世界</span>
+            </button>
+
+            <button type="button" data-open-insights="places" class="text-left flex flex-col min-w-0 lg:border-r border-[var(--border-hairline)] lg:pr-4 group cursor-pointer">
+              <span class="text-xs text-[var(--ink-muted)]">已踏足城市</span>
+              <div class="flex items-baseline gap-1 mt-1 min-w-0">
+                <span id="statCities" class="text-[27px] font-light num-tabular leading-none whitespace-nowrap">0</span>
+                <span class="text-xs text-[var(--ink-muted)] whitespace-nowrap">城</span>
+              </div>
+              <span id="statBreakdown" class="text-xs text-[var(--ink-muted)] num-tabular mt-1.5 whitespace-nowrap truncate">访 0 · 居 0 · 愿 0</span>
+            </button>
+
+            <button type="button" data-open-insights="distance" class="text-left flex flex-col min-w-0 lg:border-r border-[var(--border-hairline)] lg:pr-4 group cursor-pointer">
+              <span class="text-xs text-[var(--ink-muted)]">累计飞行里程</span>
+              <div class="flex items-baseline gap-1 mt-1 min-w-0">
+                <span id="statDistance" class="text-[27px] font-light num-tabular leading-none whitespace-nowrap">0</span>
+                <span id="statDistanceUnit" class="text-xs text-[var(--ink-muted)] whitespace-nowrap">km</span>
+              </div>
+              <span id="statEarthLaps" class="text-xs text-[var(--ink-muted)] num-tabular mt-1.5 whitespace-nowrap truncate">0 班 · 绕地球 0 圈</span>
+            </button>
+
+            <button type="button" data-open-insights="journals" class="text-left flex flex-col min-w-0 lg:border-r border-[var(--border-hairline)] lg:pr-4 group cursor-pointer">
+              <span class="text-xs text-[var(--ink-muted)]">游记与短日记</span>
+              <div class="flex items-baseline gap-1 mt-1 min-w-0">
+                <span id="statJournals" class="text-[27px] font-light num-tabular leading-none whitespace-nowrap">0</span>
+                <span class="text-xs text-[var(--ink-muted)] whitespace-nowrap">篇</span>
+              </div>
+              <span id="statJournalSplit" class="text-xs text-[var(--ink-muted)] num-tabular mt-1.5 whitespace-nowrap truncate">0 长文 · 0 短记</span>
+            </button>
+
+            <button type="button" data-open-insights="overview" class="text-left flex flex-col min-w-0 group cursor-pointer">
+              <span class="text-xs text-[var(--ink-muted)]">行旅跨度</span>
+              <div class="flex items-baseline gap-1.5 mt-1 min-w-0">
+                <span id="statYears" class="text-[27px] font-light num-tabular leading-none whitespace-nowrap">—</span>
+              </div>
+              <span id="statContinents" class="text-xs font-medium mt-1.5 whitespace-nowrap truncate" style="color:var(--c-lived);">
+                详览统计 ↗
+              </span>
+            </button>
+          </section>
+        </div>
+      </header>
+
+      <!-- MOBILE COMPACT APP SUB-BAR (Summary + Collapsible Filter Trigger) -->
+      <div id="mobileQuickBar" class="sm:hidden app-chrome-noselect shrink-0 px-3.5 py-2 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)]" style="background-color:var(--bg-surface);">
+        <button id="mobileMiniStatsBtn" type="button" class="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)] min-w-0 truncate cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:var(--c-visited);"></span>
+          <span id="mobileMiniStats" class="font-medium num-tabular truncate">0 国 · 0 城 · 0 km</span>
+          <span class="text-[var(--ink-muted)] shrink-0">›</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="mobileQuickResetBtn" type="button" class="hidden btn-minimal px-2 py-1 text-[11px] whitespace-nowrap" style="color:var(--c-visited); border-color:var(--c-visited);">
+            清空
+          </button>
+          <button id="mobileFilterToggleBtn" type="button" class="btn-minimal px-2.5 py-1 text-xs flex items-center gap-1 whitespace-nowrap" aria-expanded="false">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+            </svg>
+            <span>筛选</span>
+            <span id="mobileFilterBadge" class="hidden w-4 h-4 rounded-full text-[10px] font-semibold items-center justify-center text-white" style="background:var(--c-visited);">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. UNIFIED FILTER TOOLBAR (Collapsible tray on mobile, always inline on desktop) -->
+      <div id="filterToolbar" class="hidden sm:block app-chrome-noselect shrink-0 px-3.5 sm:px-8 py-2.5 sm:pt-0 sm:pb-3 max-w-[1520px] w-full mx-auto space-y-2 border-b sm:border-b-0 border-[var(--border-hairline)]" style="background-color:var(--bg-page);">
+        <!-- Row A: Status + Desktop 3D/2D & Map Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto" role="group" aria-label="地点状态筛选">
+            <button data-status="all" class="status-filter-btn btn-minimal active px-2.5 sm:px-3.5 py-1.5 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 text-xs font-medium shrink-0">
+              <span>全部</span>
+              <span id="countAll" class="opacity-70 num-tabular">0</span>
+            </button>
+            <button data-status="visited" class="status-filter-btn btn-minimal px-2.5 sm:px-3.5 py-1.5 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 text-xs font-medium shrink-0">
+              <span class="inline-block w-2 h-2 rounded-full" style="background:var(--c-visited)"></span>
+              <span>已到访</span>
+              <span id="countVisited" class="opacity-70 num-tabular">0</span>
+            </button>
+            <button data-status="lived" class="status-filter-btn btn-minimal px-2.5 sm:px-3.5 py-1.5 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 text-xs font-medium shrink-0">
+              <span class="inline-block w-2 h-2 rounded-full ring-2 ring-offset-1" style="background:var(--c-lived); --tw-ring-color:var(--c-lived);"></span>
+              <span>曾居住</span>
+              <span id="countLived" class="opacity-70 num-tabular">0</span>
+            </button>
+            <button data-status="wishlist" class="status-filter-btn btn-minimal px-2.5 sm:px-3.5 py-1.5 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 text-xs font-medium shrink-0">
+              <span class="inline-block w-2 h-2 rounded-full border-[1.5px]" style="border-color:var(--c-wishlist)"></span>
+              <span class="sm:hidden">想去</span>
+              <span class="hidden sm:inline">想去清单</span>
+              <span id="countWishlist" class="opacity-70 num-tabular">0</span>
+            </button>
+          </div>
+
+          <div class="hidden sm:flex items-center justify-end gap-2 shrink-0">
+            <div class="segment-track" role="group" aria-label="2D精细地图与3D地球切换">
+              <button id="mode2DBtn" class="segment-btn active">2D 地图</button>
+              <button id="mode3DBtn" class="segment-btn">3D 地球</button>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="toggleRoutesBtn" class="btn-minimal active px-3 py-1.5 text-xs whitespace-nowrap" title="显示或隐藏航迹线">
+                航迹线
+              </button>
+              <button id="toggleDriftBtn" class="btn-minimal px-3 py-1.5 text-xs whitespace-nowrap opacity-40 pointer-events-none" title="3D地球缓慢自转">
+                自转
+              </button>
+              <button id="resetViewBtn" class="btn-minimal px-3 py-1.5 text-xs whitespace-nowrap" title="重置视角">
+                复位
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row B: Continent Pills + Country Select + Search + Active Filter Reset -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div id="continentFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto" role="group" aria-label="按大洲筛选"></div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+            <select id="countryFilterSelect" aria-label="按国家或地区筛选" class="btn-minimal px-3 py-1.5 text-xs bg-[var(--bg-surface)] text-[var(--ink-primary)] flex-1 min-w-[144px] sm:flex-none sm:max-w-[176px] truncate">
+              <option value="all">全部国家/地区</option>
+            </select>
+
+            <div class="relative flex-1 min-w-[144px] sm:w-[190px] sm:flex-none">
+              <input id="searchPlaceInput" type="search" placeholder="搜索城市、游记或标签…" aria-label="搜索城市、游记或标签" class="btn-minimal selectable-text w-full pl-3 pr-7 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--ink-primary)]" />
+              <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] px-1" aria-label="清除搜索">✕</button>
+            </div>
+
+            <button id="resetAllFiltersBtn" type="button" class="hidden btn-minimal px-2.5 py-1.5 text-xs whitespace-nowrap shrink-0" style="color:var(--c-visited); border-color:var(--c-visited);">
+              清空筛选
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. TAB 1: FULL-SCREEN IMMERSIVE ATLAS STAGE (Edge-to-edge on mobile, framed on desktop) -->
+      <main id="mapStageSection" class="p-0 sm:px-8 max-w-[1520px] w-full mx-auto flex-1 flex flex-col min-h-0">
+        <div id="mapCanvasShell" class="map-canvas-shell app-chrome-noselect w-full">
+          <canvas id="atlasCanvas"></canvas>
+
+          <!-- Mobile Floating Glass Map HUD (2D/3D + Quick Actions) -->
+          <div class="sm:hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+            <div class="segment-track glass-pill pointer-events-auto" role="group" aria-label="地图模式">
+              <button id="mobileMode2DBtn" class="segment-btn active !px-2.5 !py-1 !text-[11px]">2D 地图</button>
+              <button id="mobileMode3DBtn" class="segment-btn !px-2.5 !py-1 !text-[11px]">3D 地球</button>
+            </div>
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+              <button id="mobileRoutesBtn" class="glass-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-[var(--ink-primary)]" title="航迹线">航迹</button>
+              <button id="mobilePlayBtn" class="glass-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-[var(--ink-primary)]" title="回放足迹">▶ 回放</button>
+              <button id="mobileResetViewBtn" class="glass-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-[var(--ink-secondary)]" title="复位视角">复位</button>
+            </div>
+          </div>
+
+          <!-- Desktop Floating Hint -->
+          <div class="pointer-events-none absolute top-3.5 left-3.5 hidden sm:flex items-center gap-2 glass-pill px-3.5 py-1.5 rounded-full">
+            <span id="projectionLabel" class="text-xs font-medium text-[var(--ink-primary)]">2D 精细地图</span>
+            <span class="text-[var(--border-hover)]">·</span>
+            <span id="projectionHint" class="text-xs text-[var(--ink-muted)]">左右无限循环衔接亚美 · 放大可见高精底图 · 点击地标或城市名阅读</span>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div id="zoomControls" class="absolute bottom-3.5 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col gap-1.5 transition-all duration-300">
+            <button id="zoomInBtn" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-hover)]" title="放大" aria-label="放大">＋</button>
+            <button id="zoomOutBtn" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-hover)]" title="缩小" aria-label="缩小">－</button>
+          </div>
+
+          <!-- Bottom-Left Live Zoom & Coordinate Badge -->
+          <div class="absolute bottom-3.5 left-3 sm:bottom-4 sm:left-4 z-20 pointer-events-none max-w-[calc(100%-72px)]">
+            <div class="glass-pill px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-mono-clean text-[var(--ink-secondary)] flex items-center gap-1.5 sm:gap-2 truncate">
+              <span id="coordReadout" class="truncate">26.00°N, 48.00°E</span>
+              <span id="hoverCountryReadout" class="pl-2 border-l border-[var(--border-hairline)] font-sans text-[var(--ink-primary)] font-medium hidden truncate"></span>
+            </div>
+          </div>
+
+          <!-- Playback Floating Banner -->
+          <div id="playbackBanner" class="hidden absolute top-14 sm:top-4 left-1/2 -translate-x-1/2 z-20 glass-pill px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl w-[calc(100%-24px)] sm:w-auto sm:max-w-md text-center">
+            <div id="playbackMeta" class="text-[11px] sm:text-xs font-medium truncate" style="color:var(--c-visited);"></div>
+            <div id="playbackTitle" class="text-sm font-semibold mt-0.5 text-[var(--ink-primary)] truncate"></div>
+            <div id="playbackExcerpt" class="text-xs text-[var(--ink-secondary)] mt-0.5 line-clamp-1"></div>
+          </div>
+
+          <!-- Return-to-Insights / Focused Route Floating Pill -->
+          <div id="mapReturnPill" class="hidden absolute top-14 sm:top-4 left-1/2 -translate-x-1/2 z-20 glass-pill pl-2.5 pr-2 py-1.5 rounded-full flex items-center gap-2 max-w-[calc(100%-24px)]">
+            <button id="returnToInsightsBtn" type="button" class="text-xs font-medium text-[var(--ink-primary)] hover:opacity-75 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer">
+              <span aria-hidden="true">←</span>
+              <span>返回统计</span>
+            </button>
+            <span id="mapReturnDivider" class="text-[var(--border-hover)] shrink-0">·</span>
+            <span id="mapReturnLabel" class="text-xs font-medium truncate max-w-[160px] sm:max-w-[240px]" style="color:var(--c-visited);"></span>
+            <button id="clearMapFocusBtn" type="button" class="w-5 h-5 rounded-full bg-[var(--bg-subtle)] text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center shrink-0 cursor-pointer" title="退出聚焦并恢复全景" aria-label="退出聚焦并恢复全景">✕</button>
+          </div>
+
+          <!-- Desktop Hover Tooltip -->
+          <div id="mapTooltip" class="hidden absolute z-30 px-3.5 py-2.5 max-w-[230px]">
+            <div class="flex items-center justify-between gap-2.5">
+              <span id="ttCity" class="font-semibold text-sm"></span>
+              <span id="ttStatus" class="text-xs font-medium"></span>
+            </div>
+            <div id="ttMeta" class="text-xs text-[var(--ink-muted)] mt-0.5 num-tabular"></div>
+            <div id="ttSnippet" class="text-xs text-[var(--ink-secondary)] mt-1 leading-snug"></div>
+          </div>
+
+          <!-- Quick Add Unvisited Country Chip -->
+          <div id="countryQuickAdd" class="hidden absolute top-14 left-3 right-3 sm:left-auto sm:top-4 sm:right-4 sm:max-w-sm z-20 glass-pill px-3.5 sm:px-4 py-2.5 rounded-2xl flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs text-[var(--ink-muted)]">探索新地点</div>
+              <div id="quickAddCountryName" class="font-semibold text-sm mt-0.5 truncate"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="quickAddActionBtn" class="btn-primary-min px-3 py-1.5 text-xs whitespace-nowrap">＋ 添加足迹</button>
+              <button id="quickAddCloseBtn" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] px-1" aria-label="关闭">✕</button>
+            </div>
+          </div>
+
+          <!-- MOBILE BACKDROP FOR BOTTOM SHEET -->
+          <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] sm:hidden"></div>
+
+          <!-- READING SHEET: MOBILE BOTTOM SHEET (<640px) / DESKTOP FLOATING GLASS DRAWER (>=640px) -->
+          <aside id="journalDrawer" class="journal-sheet selectable-text closed fixed inset-x-0 bottom-0 top-auto z-50 max-h-[82dvh] w-full sm:absolute sm:inset-auto sm:top-3 sm:right-3 sm:bottom-3 sm:z-30 sm:max-h-none sm:w-[392px] lg:w-[420px] flex flex-col overflow-hidden">
+            <div id="drawerHandle" class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab">
+              <div class="w-9 h-1 rounded-full bg-[var(--border-hover)]"></div>
+            </div>
+
+            <div id="drawerHeaderBar" class="flex items-center justify-between px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-[var(--border-hairline)] shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="drawerIssue" class="font-mono-clean text-xs text-[var(--ink-muted)]">01 / 01</span>
+                <span id="drawerFormatBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--ink-secondary)] font-medium"></span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="drawerPrevBtn" class="btn-minimal w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center text-xs" title="上一站" aria-label="上一站">←</button>
+                <button id="drawerNextBtn" class="btn-minimal w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center text-xs" title="下一站" aria-label="下一站">→</button>
+                <button id="drawerCloseBtn" class="btn-minimal w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center text-xs ml-1" title="关闭" aria-label="关闭">✕</button>
+              </div>
+            </div>
+
+            <div id="drawerBody" class="flex-1 overflow-y-auto clean-scroll px-4 sm:px-5 py-4 space-y-4"></div>
+
+            <div class="px-4 sm:px-5 pt-3 safe-pb sm:py-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0" style="background:var(--bg-surface);">
+              <div class="flex items-center gap-1.5">
+                <button id="drawerLocateMapBtn" class="sm:hidden btn-minimal px-2.5 py-1.5 text-xs whitespace-nowrap" title="在地图上定位">地图</button>
+                <button id="drawerEditBtn" class="btn-minimal px-3 py-1.5 text-xs whitespace-nowrap">编辑</button>
+                <button id="drawerCycleStatusBtn" class="btn-minimal px-2.5 sm:px-3 py-1.5 text-xs whitespace-nowrap" title="切换地点状态">切换状态</button>
+              </div>
+              <button id="drawerFullReadBtn" class="btn-primary-min px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">
+                展开全文
+              </button>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- 5. TAB 2: TIMELINE SECTION (Full scrollable native list on mobile, horizontal strip on desktop) -->
+      <section id="timelineSection" aria-label="旅行时间轴" class="flex-1 sm:flex-none min-h-0 overflow-y-auto sm:overflow-visible clean-scroll px-3.5 sm:px-8 pt-3 sm:pt-3 pb-4 sm:pb-3.5 max-w-[1520px] w-full mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 mb-3">
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+              <button id="playTimelineBtn" class="btn-primary-min px-3.5 sm:px-4 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
+                <span id="playIcon">▶</span>
+                <span id="playLabel">回放足迹</span>
+              </button>
+              <span class="text-xs text-[var(--ink-muted)] hidden sm:inline">时间轴</span>
+              <span id="timelineCounter" class="text-xs font-medium text-[var(--ink-secondary)] num-tabular"></span>
+            </div>
+            <span id="activeFilterSummary" class="text-[11px] text-[var(--ink-muted)] truncate max-w-[150px] sm:max-w-[260px]"></span>
+          </div>
+
+          <div id="yearFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full"></div>
+        </div>
+
+        <div id="timelineStrip" class="flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3.5 sm:overflow-x-auto clean-scroll sm:snap-x sm:snap-mandatory pb-2 pt-0.5"></div>
+      </section>
+
+      <!-- 6. TAB 3 (MOBILE ONLY): NATIVE TRAVEL INSIGHTS VIEW -->
+      <section id="mobileInsightsSection" aria-label="旅行数据洞察" class="sm:hidden flex-1 min-h-0 overflow-y-auto clean-scroll px-4 pt-3.5 pb-6">
+        <div class="mb-4">
+          <h2 class="text-lg font-semibold tracking-tight">旅行数据洞察</h2>
+          <p class="text-xs text-[var(--ink-muted)] mt-0.5">点击任意大洲、国家、美国州或年份即可在地图上定位筛选</p>
+        </div>
+        <div id="mobileInsightsContent" class="space-y-5 pb-3"></div>
+      </section>
+
+      <!-- 7. MOBILE NATIVE BOTTOM TAB NAVIGATION BAR -->
+      <nav id="mobileBottomNav" aria-label="主导航" class="sm:hidden app-bottom-nav app-chrome-noselect shrink-0 grid grid-cols-4 items-center px-2 pt-1.5 z-30">
+        <button type="button" data-mobile-tab-btn="map" class="app-tab-btn active flex flex-col items-center justify-center gap-0.5 py-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19"/>
+          </svg>
+          <span class="text-[11px] font-medium leading-tight">地图</span>
+          <span class="tab-indicator w-4 h-[2px] rounded-full mt-0.5"></span>
+        </button>
+
+        <button type="button" data-mobile-tab-btn="timeline" class="app-tab-btn flex flex-col items-center justify-center gap-0.5 py-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/>
+          </svg>
+          <span class="text-[11px] font-medium leading-tight">时间轴</span>
+          <span class="tab-indicator w-4 h-[2px] rounded-full mt-0.5"></span>
+        </button>
+
+        <button type="button" data-mobile-tab-btn="insights" class="app-tab-btn flex flex-col items-center justify-center gap-0.5 py-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+          </svg>
+          <span class="text-[11px] font-medium leading-tight">统计</span>
+          <span class="tab-indicator w-4 h-[2px] rounded-full mt-0.5"></span>
+        </button>
+
+        <div class="flex items-center justify-center">
+          <button id="mobileAddTabBtn" type="button" class="btn-primary-min px-3.5 py-2 text-xs flex items-center gap-1 whitespace-nowrap shadow-sm">
+            <span>＋</span>
+            <span>记录</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- 6. DETAILED TRAVEL INSIGHTS MODAL (CONTINENTS, COUNTRIES, CITIES, YEARS, TRANSPORT) -->
+    <div id="insightsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6" style="background:rgba(16, 24, 40, 0.48); backdrop-filter: blur(8px);">
+      <div class="surface-card w-full sm:max-w-3xl max-h-[88dvh] sm:max-h-[88vh] rounded-t-[22px] sm:rounded-2xl flex flex-col overflow-hidden" style="box-shadow: var(--shadow-float);">
+        <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <div class="w-9 h-1 rounded-full bg-[var(--border-hover)]"></div>
+        </div>
+        <div class="px-5 sm:px-7 py-3.5 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3 shrink-0">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-semibold tracking-tight">旅行数据洞察</h2>
+            <p class="text-[11px] sm:text-xs text-[var(--ink-muted)] mt-0.5">点击任意大洲、国家或年份即可一键筛选地图与时间轴</p>
+          </div>
+          <button id="closeInsightsModalBtn" class="btn-minimal px-3 py-1 text-xs shrink-0 whitespace-nowrap">关闭</button>
+        </div>
+
+        <div id="insightsModalContent" class="flex-1 overflow-y-auto clean-scroll px-5 sm:px-7 py-5 space-y-6 safe-pb"></div>
+      </div>
+    </div>
+
+    <!-- 7. FULL-SCREEN MINIMAL ARTICLE READER MODAL -->
+    <div id="articleModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6" style="background:rgba(16, 24, 40, 0.48); backdrop-filter: blur(8px);">
+      <article class="surface-card w-full sm:max-w-3xl max-h-[92dvh] sm:max-h-[90vh] rounded-t-[22px] sm:rounded-2xl flex flex-col overflow-hidden" style="box-shadow: var(--shadow-float);">
+        <div class="px-4 sm:px-8 py-3.5 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-semibold text-sm shrink-0">足迹</span>
+            <span class="text-[var(--border-hover)] shrink-0">/</span>
+            <span id="modalRunningMeta" class="text-xs text-[var(--ink-muted)] truncate num-tabular"></span>
+          </div>
+          <button id="closeArticleModalBtn" class="btn-minimal px-3.5 py-1 text-xs shrink-0 whitespace-nowrap">关闭</button>
+        </div>
+
+        <div id="articleModalContent" class="flex-1 overflow-y-auto clean-scroll px-5 sm:px-12 py-6 sm:py-10"></div>
+
+        <div class="px-4 sm:px-8 pt-3 safe-pb sm:py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
+          <button id="modalPrevBtn" class="btn-minimal px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">← 上一篇</button>
+          <span id="modalPageIndicator" class="text-xs text-[var(--ink-muted)] num-tabular"></span>
+          <button id="modalNextBtn" class="btn-minimal px-3.5 sm:px-4 py-1.5 text-xs whitespace-nowrap">下一篇 →</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- 8. ADD / EDIT FOOTPRINT MODAL -->
+    <div id="editorModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-5" style="background:rgba(16, 24, 40, 0.48); backdrop-filter: blur(8px);">
+      <div class="surface-card w-full sm:max-w-xl max-h-[92dvh] sm:max-h-[90vh] rounded-t-[22px] sm:rounded-2xl flex flex-col overflow-hidden" style="box-shadow: var(--shadow-float);">
+        <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between shrink-0">
+          <div class="min-w-0">
+            <h2 id="editorModalTitle" class="text-base font-semibold truncate">记录新足迹</h2>
+            <p class="text-xs text-[var(--ink-muted)] mt-0.5">标注地点状态，记录短日记或完整长文章</p>
+          </div>
+          <button id="closeEditorModalBtn" class="btn-minimal w-8 h-8 flex items-center justify-center text-xs shrink-0" aria-label="关闭">✕</button>
+        </div>
+
+        <form id="footprintForm" class="flex-1 flex flex-col min-h-0">
+          <div class="flex-1 overflow-y-auto clean-scroll px-5 sm:px-6 py-4 sm:py-5 space-y-4">
+            <input type="hidden" id="editPlaceId" />
+
+            <div>
+              <label class="block text-xs text-[var(--ink-muted)] mb-1.5">快捷选择热门城市（或下方自由填写）</label>
+              <select id="cityPresetSelect" class="min-input">
+                <option value="">— 选择预设城市自动填经纬度与国家 —</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">城市 / 地点名称 *</label>
+                <input id="fCity" type="text" required maxlength="80" placeholder="例如：奈良 / 巴塞罗那" class="min-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">所属国家/地区 *</label>
+                <select id="fCountryIso" required class="min-input"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">纬度 *</label>
+                <input id="fLat" type="number" step="0.01" min="-85" max="85" required placeholder="35.01" class="min-input font-mono-clean" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">经度 *</label>
+                <input id="fLon" type="number" step="0.01" min="-180" max="180" required placeholder="135.77" class="min-input font-mono-clean" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">地点状态 *</label>
+                <select id="fStatus" class="min-input">
+                  <option value="visited">已到访</option>
+                  <option value="lived">曾居住</option>
+                  <option value="wishlist">想去清单</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">交通方式</label>
+                <select id="fTransport" class="min-input">
+                  <option value="flight">航班</option>
+                  <option value="train">列车</option>
+                  <option value="road">自驾</option>
+                  <option value="bus">客车</option>
+                  <option value="ship">航海</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">日期（YYYY-MM）*</label>
+                <input id="fDate" type="text" required pattern="^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$" placeholder="2026-05" class="min-input font-mono-clean" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">停留时长</label>
+                <input id="fDuration" type="text" maxlength="40" placeholder="例如：6 天" class="min-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">记录体裁</label>
+                <select id="fType" class="min-input">
+                  <option value="diary">短日记</option>
+                  <option value="article">长文章</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">标题 *</label>
+              <input id="fTitle" type="text" required maxlength="140" placeholder="例如：暮色中的古老石桥与第一场秋雨" class="min-input" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">一句摘记（可选）</label>
+              <input id="fQuote" type="text" maxlength="320" placeholder="此行最难忘的一个画面..." class="min-input" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">难忘瞬间（可选）</label>
+                <input id="fHighlight" type="text" maxlength="320" placeholder="旅途中印象最深的一刻..." class="min-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">味觉记忆（可选）</label>
+                <input id="fTaste" type="text" maxlength="320" placeholder="念念不忘的食物或咖啡..." class="min-input" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">正文（空行分段，长文章可用 ## 开启小标题）*</label>
+              <textarea id="fContent" rows="5" required maxlength="25000" placeholder="写下你的旅行短日记或完整游记..." class="min-input leading-relaxed"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">标签（逗号分隔，最多 10 个）</label>
+                <input id="fTags" type="text" placeholder="秋叶, 建筑, 咖啡" class="min-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">上传照片（自动压缩，可选）</label>
+                <input id="fPhotoFile" type="file" accept="image/*" class="text-xs text-[var(--ink-secondary)] w-full" />
+                <div id="photoPreviewWrap" class="hidden mt-2 flex items-center gap-2">
+                  <img id="photoPreviewImg" alt="封面预览" class="w-16 h-10 object-cover rounded-lg border border-[var(--border-hairline)]" />
+                  <button type="button" id="clearPhotoBtn" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] underline">移除照片</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 sm:px-6 pt-3 safe-pb sm:py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0" style="background:var(--bg-surface);">
+            <div>
+              <button type="button" id="deletePlaceBtn" class="hidden btn-minimal px-3.5 py-1.5 text-xs whitespace-nowrap" style="color:var(--c-visited); border-color:var(--c-visited);">删除此条</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="cancelEditorBtn" class="btn-minimal px-4 py-1.5 text-xs whitespace-nowrap">取消</button>
+              <button type="submit" id="savePlaceBtn" class="btn-primary-min px-5 py-1.5 text-xs whitespace-nowrap">保存</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 9. ADD FLIGHT SEGMENT MODAL -->
+    <div id="flightModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-5" style="background:rgba(16, 24, 40, 0.48); backdrop-filter: blur(8px);">
+      <div class="surface-card w-full sm:max-w-lg max-h-[90dvh] rounded-t-[22px] sm:rounded-2xl flex flex-col overflow-hidden" style="box-shadow: var(--shadow-float);">
+        <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between shrink-0">
+          <div class="min-w-0">
+            <h2 class="text-base font-semibold truncate">记录新航段</h2>
+            <p class="text-xs text-[var(--ink-muted)] mt-0.5">输入三字码（如 SFO / JFK / HGH）自动匹配机场与坐标</p>
+          </div>
+          <button id="closeFlightModalBtn" type="button" class="btn-minimal w-8 h-8 flex items-center justify-center text-xs shrink-0" aria-label="关闭">✕</button>
+        </div>
+
+        <form id="flightForm" class="flex-1 flex flex-col min-h-0">
+          <div class="flex-1 overflow-y-auto clean-scroll px-5 sm:px-6 py-4 space-y-3.5">
+            <datalist id="airportDatalist"></datalist>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">起飞日期 *</label>
+                <input id="flDate" type="date" required class="min-input font-mono-clean" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--ink-muted)] mb-1">起飞时间（可选）</label>
+                <input id="flDepTime" type="time" class="min-input font-mono-clean" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">航空公司 *</label>
+                <input id="flAirline" type="text" required maxlength="60" placeholder="例如：国泰航空 / 阿拉斯加航空" class="min-input" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--ink-muted)] mb-1">航班号（可选）</label>
+                <input id="flNo" type="text" maxlength="16" placeholder="例如：CX873" class="min-input font-mono-clean uppercase" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">出发机场三字码 *</label>
+                <input id="flFromIata" list="airportDatalist" type="text" required maxlength="3" placeholder="SFO" class="min-input font-mono-clean uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">到达机场三字码 *</label>
+                <input id="flToIata" list="airportDatalist" type="text" required maxlength="3" placeholder="JFK" class="min-input font-mono-clean uppercase" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-[var(--ink-muted)] mb-1">出发航站楼/名称（可选）</label>
+                <input id="flFromAirport" type="text" maxlength="80" placeholder="自动填充" class="min-input" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--ink-muted)] mb-1">到达航站楼/名称（可选）</label>
+                <input id="flToAirport" type="text" maxlength="80" placeholder="自动填充" class="min-input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 sm:px-6 pt-3 safe-pb sm:py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-end gap-2 shrink-0" style="background:var(--bg-surface);">
+            <button type="button" id="cancelFlightBtn" class="btn-minimal px-4 py-1.5 text-xs whitespace-nowrap">取消</button>
+            <button type="submit" id="saveFlightBtn" class="btn-primary-min px-5 py-1.5 text-xs whitespace-nowrap">保存航段</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

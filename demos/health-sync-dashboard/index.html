@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>个人健康看板 · Health Sync Interactive Demo</title>
+  <meta name="description" content="个人睡眠、运动、步数与身体指标一站式健康看板。" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<meta id="meta-theme-color" name="theme-color" content="#f8fafc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="健康看板" />
+  <link rel="stylesheet" href="./styles.css?v=22" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Pull-to-refresh floating indicator (works in mobile browsers & standalone PWA) -->
+  <div id="ptr-indicator" aria-hidden="true" class="fixed top-0 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-150" style="transform: translate(-50%, -48px);">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-md text-xs text-[var(--foreground)]">
+      <svg id="ptr-icon" class="w-3.5 h-3.5 text-[var(--primary)] transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M19 12l-7 7-7-7"/>
+      </svg>
+      <span id="ptr-text">下拉刷新</span>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- PERSONAL LOGIN GATE (shown before authentication)                   -->
+  <!-- =================================================================== -->
+  <main id="auth-gate" class="min-h-screen flex flex-col items-center justify-center p-5 relative">
+    <button id="btn-gate-theme" aria-label="切换深浅色主题" class="absolute top-4 right-4 px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
+      深色
+    </button>
+
+    <!-- Loading state while checking persisted Firebase session -->
+    <div id="auth-gate-loading" class="flex flex-col items-center gap-3 text-center">
+      <img src="./favicon.svg" alt="" class="w-14 h-14 rounded-2xl shadow-md" />
+      <p class="text-xs text-[var(--muted-foreground)]">正在验证登录状态...</p>
+    </div>
+
+    <!-- Sign-in card shown when signed out -->
+    <div id="auth-gate-card" class="hidden w-full max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-7 shadow-sm space-y-5 text-center">
+      <div class="flex flex-col items-center gap-3">
+        <img src="./favicon.svg" alt="" class="w-14 h-14 rounded-2xl shadow-md" />
+        <div class="space-y-1">
+          <h1 class="text-xl font-semibold tracking-tight">个人健康看板</h1>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            私人睡眠、运动、步数与身体指标数据空间<br />请先登录你的 Google 账号以访问个人记录
+          </p>
+        </div>
+      </div>
+
+      <div id="gate-alert" role="alert" class="hidden rounded-xl border border-[var(--error)]/40 bg-[var(--error)]/10 px-3.5 py-2.5 text-xs text-left space-y-2">
+        <div id="gate-alert-text" class="text-[var(--foreground)] break-words"></div>
+        <a id="gate-open-browser" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-block px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">在新浏览器标签页打开登录</a>
+      </div>
+
+      <button id="btn-gate-signin" class="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shadow-xs">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.48-1.72 4.35-5.27 4.35-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.2 14.69 3.3 12.17 3.3 7.1 3.3 3 7.4 3 12.58s4.1 9.28 9.17 9.28c5.29 0 8.8-3.72 8.8-8.96 0-.6-.06-1.06-.14-1.8Z"/>
+        </svg>
+        <span>使用 Google 账号登录</span>
+      </button>
+
+      <p class="text-[11px] text-[var(--muted-foreground)]">
+        数据仅限你本人账号读写，未登录状态下不可访问。
+      </p>
+    </div>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- AUTHENTICATED PERSONAL DASHBOARD                                    -->
+  <!-- =================================================================== -->
+  <div id="app-shell" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-24 sm:py-5 space-y-4 sm:space-y-5 min-w-0">
+
+    <!-- Minimal Header with Gear Settings Menu -->
+    <header class="flex items-center justify-between gap-3 pb-3.5 sm:pb-4 border-b border-[var(--border)]">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./favicon.svg" alt="" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shrink-0 shadow-xs" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight truncate">个人健康看板</h1>
+            <span id="dataset-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+              同步中...
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gear Icon & Dropdown Menu -->
+      <div class="relative shrink-0">
+        <button id="btn-settings" type="button" aria-label="设置与操作" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+
+        <div id="settings-menu" role="menu" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl py-1.5 z-50">
+          <div class="px-3.5 py-2.5 border-b border-[var(--border)]">
+            <div id="menu-user-name" class="text-xs font-semibold truncate">--</div>
+            <div id="menu-user-email" class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">--</div>
+          </div>
+
+          <div class="py-1">
+            <button id="btn-phone-sync" role="menuitem" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-left text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+              <span>手机自动推送</span>
+            </button>
+            <button id="btn-open-import" role="menuitem" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-left text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span>导入历史数据</span>
+            </button>
+            <button id="btn-export-json" role="menuitem" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-left text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span>导出 JSON</span>
+            </button>
+            <button id="btn-theme" role="menuitem" class="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs text-left text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              <span class="inline-flex items-center gap-2.5">
+                <svg class="w-4 h-4 shrink-0 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                <span>外观主题</span>
+              </span>
+              <span id="theme-status-label" class="text-[11px] text-[var(--muted-foreground)]">浅色</span>
+            </button>
+          </div>
+
+          <div class="pt-1 border-t border-[var(--border)]">
+            <button id="btn-auth" role="menuitem" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-left text-[var(--error)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              <span>退出登录</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auth / Error Notice Banner -->
+    <div id="auth-alert" role="alert" class="hidden rounded-xl border border-[var(--error)]/40 bg-[var(--error)]/10 px-4 py-3 text-xs flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 flex-wrap min-w-0">
+        <span id="auth-alert-text" class="text-[var(--foreground)] break-words"></span>
+        <a id="auth-open-browser" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Open in Browser to Sign In</a>
+      </div>
+      <button id="btn-close-alert" aria-label="关闭提示" class="shrink-0 p-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">✕</button>
+    </div>
+
+    <!-- Empty Account Onboarding Banner -->
+    <div id="empty-account-banner" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3.5 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="font-medium text-[var(--foreground)]">还没有同步到你的健康数据</div>
+        <div class="text-[var(--muted-foreground)]">点击导入 Apple Health <code>export.xml</code>，或配置三星手机 HealthSync 自动推送。</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-empty-import" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">导入历史数据</button>
+        <button id="btn-empty-phone" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">配置手机推送</button>
+      </div>
+    </div>
+
+    <!-- 4 Main Navigation Tabs (Desktop) + Time Range Selector -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 sm:border-b border-[var(--border)]">
+      <nav class="hidden sm:flex items-center gap-6 whitespace-nowrap -mb-px" role="tablist">
+        <button class="tab-btn desktop-tab py-2.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-sm" role="tab" data-tab="sleep" aria-selected="true">睡眠</button>
+        <button class="tab-btn desktop-tab py-2.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-sm" role="tab" data-tab="workouts" aria-selected="false">运动</button>
+        <button class="tab-btn desktop-tab py-2.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-sm" role="tab" data-tab="steps" aria-selected="false">步数</button>
+        <button class="tab-btn desktop-tab py-2.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-sm" role="tab" data-tab="vitals" aria-selected="false">身体指标</button>
+      </nav>
+      <div id="range-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+        <button class="range-btn shrink-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-range="14" aria-pressed="false">14天</button>
+        <button class="range-btn shrink-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-range="30" aria-pressed="true">30天</button>
+        <button class="range-btn shrink-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-range="90" aria-pressed="false">90天</button>
+        <button class="range-btn shrink-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-range="365" aria-pressed="false">1年</button>
+        <button class="range-btn shrink-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-range="all" aria-pressed="false">全部</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Personalized Health Coach & Daily Recommendations -->
+    <div id="card-health-advice" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <button id="btn-advice-toggle" type="button" aria-expanded="false" class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--secondary)]/40 transition cursor-pointer">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
+          <span class="inline-flex items-center gap-1.5 text-sm font-semibold shrink-0">
+            <svg class="w-4 h-4 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
+            <span>今日健康建议</span>
+          </span>
+          <span id="advice-header-summary" class="flex items-center gap-1.5 flex-wrap text-xs text-[var(--muted-foreground)] tabular-nums min-w-0">正在分析近期健康数据...</span>
+        </div>
+        <span class="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)] shrink-0">
+          <span id="advice-toggle-label">展开</span>
+          <svg id="advice-toggle-chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+
+      <div id="advice-collapse-body" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[var(--border)] space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <p id="advice-subtitle" class="text-xs text-[var(--muted-foreground)]">基于你近期的睡眠、运动、步数、体征与身体年龄模型动态生成</p>
+          <span id="advice-anchor-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] tabular-nums">--</span>
+        </div>
+
+        <!-- 4 Personalized Daily Targets Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-1">
+            <div class="text-[11px] text-[var(--muted-foreground)]">今日建议饮水</div>
+            <div id="adv-water-val" class="text-base sm:text-lg font-semibold tabular-nums">--</div>
+            <div id="adv-water-sub" class="text-[11px] text-[var(--muted-foreground)] leading-snug">--</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-1">
+            <div class="text-[11px] text-[var(--muted-foreground)]">今晚建议入睡</div>
+            <div id="adv-bed-val" class="text-base sm:text-lg font-semibold tabular-nums">--</div>
+            <div id="adv-bed-sub" class="text-[11px] text-[var(--muted-foreground)] leading-snug">--</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-1">
+            <div class="text-[11px] text-[var(--muted-foreground)]">咖啡因截止</div>
+            <div id="adv-caff-val" class="text-base sm:text-lg font-semibold tabular-nums">--</div>
+            <div id="adv-caff-sub" class="text-[11px] text-[var(--muted-foreground)] leading-snug">--</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-1">
+            <div class="text-[11px] text-[var(--muted-foreground)]">今日训练节奏</div>
+            <div id="adv-ready-val" class="text-base sm:text-lg font-semibold tabular-nums">--</div>
+            <div id="adv-ready-sub" class="text-[11px] text-[var(--muted-foreground)] leading-snug">--</div>
+          </div>
+        </div>
+
+        <!-- Prioritized Actionable Advice Cards -->
+        <div id="advice-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed pt-1 border-t border-[var(--border)]">
+          注：饮水目标按体重（~33 ml/kg）叠加近期运动消耗估算，入睡与咖啡因窗口基于你近 14 晚个人作息测算；以上建议仅用于日常健康参考，不构成医疗诊断。
+        </p>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: SLEEP (with sub-views: Overview / Single Night / Habits)     -->
+    <!-- =================================================================== -->
+    <section id="panel-sleep" class="space-y-5">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button class="sub-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-sleep-sub="overview" aria-pressed="true">总览与趋势</button>
+        <button class="sub-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-sleep-sub="night" aria-pressed="false">单夜详情</button>
+        <button class="sub-pill px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-sleep-sub="habits" aria-pressed="false">睡眠债与月报</button>
+      </div>
+
+      <!-- Sleep Sub 1: Overview -->
+      <div id="sleep-sub-overview" class="space-y-5">
+        <!-- Last Night Quick Summary Strip -->
+        <button id="last-night-strip" type="button" class="hidden w-full text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]/60 rounded-xl px-4 py-3.5 transition cursor-pointer group">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-wrap min-w-0">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--primary)]/12 text-[var(--primary)] shrink-0">最近一夜</span>
+              <span id="ln-date" class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums">--</span>
+              <span id="ln-duration" class="text-base font-semibold tabular-nums">--</span>
+              <span id="ln-window" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</span>
+              <span id="ln-score" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--secondary)] tabular-nums">--</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div id="ln-stage-bar" class="w-28 sm:w-36 h-2 rounded-full overflow-hidden flex bg-[var(--secondary)]"></div>
+              <span class="text-xs font-medium text-[var(--primary)] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">单夜环图 →</span>
+            </div>
+          </div>
+        </button>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex items-center gap-4 sm:gap-5">
+            <div class="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="10" />
+                <circle id="score-ring-arc" cx="60" cy="60" r="50" fill="none" stroke="var(--chart-1)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="kpi-score" class="text-2xl font-bold tabular-nums">--</span>
+                <span class="text-xs text-[var(--muted-foreground)]">睡眠评分</span>
+              </div>
+            </div>
+            <div class="min-w-0 space-y-1.5">
+              <div class="text-xs text-[var(--muted-foreground)]" id="kpi-period-label">近 30 天综合评估</div>
+              <div id="kpi-score-status" class="text-base font-semibold">--</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">综合时长达标率、睡眠效率与深睡/REM 比例评估。</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+              <div class="text-xs text-[var(--muted-foreground)]">平均睡眠时长</div>
+              <div id="kpi-duration" class="text-xl sm:text-2xl font-semibold tabular-nums mt-2">--</div>
+              <div id="kpi-duration-delta" class="text-xs mt-1.5 text-[var(--muted-foreground)]">--</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+              <div class="text-xs text-[var(--muted-foreground)]">深睡 + REM 占比</div>
+              <div id="kpi-restorative" class="text-xl sm:text-2xl font-semibold tabular-nums mt-2">--</div>
+              <div id="kpi-restorative-sub" class="text-xs mt-1.5 text-[var(--muted-foreground)]">--</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+              <div class="text-xs text-[var(--muted-foreground)]">平均睡眠效率</div>
+              <div id="kpi-efficiency" class="text-xl sm:text-2xl font-semibold tabular-nums mt-2">--</div>
+              <div id="kpi-efficiency-sub" class="text-xs mt-1.5 text-[var(--muted-foreground)]">--</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+              <div class="text-xs text-[var(--muted-foreground)]">典型入睡 / 醒来</div>
+              <div id="kpi-schedule" class="text-lg sm:text-xl font-semibold tabular-nums mt-2">--</div>
+              <div id="kpi-schedule-sub" class="text-xs mt-1.5 text-[var(--muted-foreground)]">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">睡眠时长与阶段趋势</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">点击任意柱状条查看该晚阶段环图与逐分钟曲线</p>
+            </div>
+            <div class="flex items-center gap-3.5 flex-wrap text-xs text-[var(--muted-foreground)]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-1)"></span>深睡</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-2)"></span>浅睡 / 核心</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-3)"></span>REM</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-4)"></span>清醒</span>
+            </div>
+          </div>
+          <div id="chart-sleep-trend" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">科学睡眠评分趋势（5 维模型）</h2>
+              <p id="sleep-score-line-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">综合时长、作息规律、连续性、深睡/REM 与夜间心率恢复，含 7 日均线</p>
+            </div>
+            <div class="flex items-center gap-3.5 text-xs text-[var(--muted-foreground)]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1)"></span>每日评分</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background: var(--chart-3)"></span>7日均线</span>
+            </div>
+          </div>
+          <div id="chart-sleep-score-line" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div>
+              <h2 class="text-sm font-semibold">各睡眠阶段趋势（折线图）</h2>
+              <p id="sleep-stages-line-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">悬停或点击查看各阶段变化，点下方标签可单独显示/隐藏某阶段</p>
+            </div>
+            <div class="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+              <button class="stage-mode-btn sub-pill px-2.5 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-stage-mode="min" aria-pressed="true">时长</button>
+              <button class="stage-mode-btn sub-pill px-2.5 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-stage-mode="pct" aria-pressed="false">占比 %</button>
+              <button id="btn-stage-ma7" type="button" class="sub-pill px-2.5 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" aria-pressed="false" title="平滑 7 点移动平均趋势">7日均线</button>
+            </div>
+          </div>
+          <div id="sleep-stages-legend" class="flex items-center gap-2 flex-wrap text-xs">
+            <button type="button" class="stage-toggle inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition cursor-pointer" data-stage="deep" aria-pressed="true">
+              <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background: var(--chart-1)"></span><span>深睡</span>
+            </button>
+            <button type="button" class="stage-toggle inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition cursor-pointer" data-stage="light" aria-pressed="true">
+              <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background: var(--chart-2)"></span><span>浅睡 / 核心</span>
+            </button>
+            <button type="button" class="stage-toggle inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition cursor-pointer" data-stage="rem" aria-pressed="true">
+              <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background: var(--chart-3)"></span><span>REM</span>
+            </button>
+            <button type="button" class="stage-toggle inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition cursor-pointer" data-stage="awake" aria-pressed="true">
+              <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background: var(--chart-4)"></span><span>清醒</span>
+            </button>
+          </div>
+          <div id="chart-sleep-stages-line" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 class="text-sm font-semibold">入睡与醒来时间区间</h2>
+              <p id="bedtime-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">作息规律分布（虚线为中位入睡/醒来时间）</p>
+            </div>
+            <div id="chart-bedtime" class="w-full overflow-x-auto"></div>
+          </div>
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 class="text-sm font-semibold">星期分布（工作日 vs 周末）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">对比工作日与周末的平均睡眠时长差异</p>
+            </div>
+            <div id="chart-weekday" class="w-full overflow-x-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleep Sub 2: Single Night -->
+      <div id="sleep-sub-night" class="hidden space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button id="btn-prev-night" class="shrink-0 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">← 前一晚</button>
+            <select id="select-night-date" class="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums"></select>
+            <button id="btn-next-night" class="shrink-0 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">后一晚 →</button>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span>来源：</span>
+            <span id="night-source-badge" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">--</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">总睡眠</div>
+            <div id="night-total" class="text-xl font-semibold tabular-nums mt-1">--</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">入睡 → 醒来</div>
+            <div id="night-window" class="text-base font-semibold tabular-nums mt-1.5">--</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">睡眠效率</div>
+            <div id="night-eff" class="text-xl font-semibold tabular-nums mt-1">--</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">睡眠评分</div>
+            <div id="night-score" class="text-xl font-semibold tabular-nums mt-1">--</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 col-span-2 sm:col-span-1">
+            <div class="text-xs text-[var(--muted-foreground)]">夜间 / 静息心率</div>
+            <div id="night-hr" class="text-xl font-semibold tabular-nums mt-1">--</div>
+          </div>
+        </div>
+
+        <!-- Expandable Daytime Naps (auto-shown when day has separate naps) -->
+        <details id="night-naps-card" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 text-xs group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-[var(--chart-3)]/15 text-[var(--chart-3)] font-medium">日间小睡 · Nap</span>
+              <span id="night-naps-summary" class="font-medium text-[var(--foreground)] tabular-nums">--</span>
+            </div>
+            <span class="text-[var(--muted-foreground)] group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div id="night-naps-list" class="mt-3 pt-3 border-t border-[var(--border)] space-y-2 tabular-nums"></div>
+        </details>
+
+        <!-- Single Night Donut Chart + Healthy Reference Breakdown -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">当晚睡眠阶段结构（环图）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">悬停环图各分段查看精确时长，右侧附成人睡眠阶段健康参考区间</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-4 flex items-center justify-center">
+              <div id="chart-night-donut" class="w-44 h-44 flex items-center justify-center"></div>
+            </div>
+            <div id="night-stage-legend" class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">睡眠阶段时间轴（Hypnogram）</h2>
+            <p id="hypnogram-note" class="text-xs text-[var(--muted-foreground)] mt-0.5">悬停或点击任意阶段块查看精确时段</p>
+          </div>
+          <div id="chart-hypnogram" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Single Night 5-Factor Scientific Sleep Score Breakdown -->
+        <div id="night-score-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-sm font-semibold">科学睡眠评分拆解（5 维模型）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">严格校准版：时长 40 · 连续中断 20 · 作息规律 15 · 阶段结构 15 · 心率恢复 10</p>
+            </div>
+            <span id="night-score-grade" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)] tabular-nums">--</span>
+          </div>
+          <div id="night-score-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Sleep Sub 3: Sleep Bank, Cross-Domain Insight & Monthly Report -->
+      <div id="sleep-sub-habits" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h2 class="text-sm font-semibold">睡眠银行（累计盈亏）</h2>
+                <p id="sleep-bank-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">按每日目标时长计算睡眠盈余或欠债</p>
+              </div>
+              <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+                目标
+                <select id="select-sleep-goal" class="px-2 py-1 rounded-md text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">
+                  <option value="420">7.0 小时</option>
+                  <option value="450" selected>7.5 小时</option>
+                  <option value="480">8.0 小时</option>
+                  <option value="510">8.5 小时</option>
+                </select>
+              </label>
+            </div>
+            <div id="chart-sleep-bank" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+            <div>
+              <h2 class="text-sm font-semibold">运动日 vs 休息日睡眠对比</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">结合运动记录自动统计白天锻炼对当晚睡眠的影响</p>
+            </div>
+            <div id="sleep-workout-insight" class="space-y-3 flex-1 flex flex-col justify-center"></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div>
+              <h2 class="text-sm font-semibold">按月睡眠汇总</h2>
+              <p id="monthly-sleep-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">按年份/月份查看睡眠结构变化，点击月份柱可钻取当月每日记录</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="select-monthly-year" aria-label="选择年份" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums"></select>
+              <select id="select-monthly-month" aria-label="选择月份" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">
+                <option value="all">全年各月</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="monthly-summary-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap text-xs text-[var(--muted-foreground)]">
+            <div class="flex items-center gap-3.5 flex-wrap">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-1)"></span>深睡</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-2)"></span>浅睡 / 核心</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-3)"></span>REM</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-4)"></span>清醒</span>
+            </div>
+            <div id="source-breakdown" class="text-[11px] text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <div id="chart-monthly-sleep" class="w-full overflow-x-auto"></div>
+
+          <details class="pt-2 border-t border-[var(--border)] text-xs group">
+            <summary class="flex items-center justify-between cursor-pointer list-none select-none text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <span id="monthly-table-toggle-label">展开月度明细表</span>
+              <span class="group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+            <div class="w-full overflow-x-auto mt-3">
+              <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 pr-4 font-medium">月份</th>
+                    <th class="py-2 px-3 font-medium">记录天数</th>
+                    <th class="py-2 px-3 font-medium">平均时长</th>
+                    <th class="py-2 px-3 font-medium">深睡均值</th>
+                    <th class="py-2 px-3 font-medium">REM 均值</th>
+                    <th class="py-2 px-3 font-medium">平均效率</th>
+                    <th class="py-2 pl-3 font-medium">平均评分</th>
+                  </tr>
+                </thead>
+                <tbody id="monthly-table-body" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: WORKOUTS (运动)                                               -->
+    <!-- =================================================================== -->
+    <section id="panel-workouts" class="hidden space-y-5">
+      <!-- Unified Workout Type Filter Pills -->
+      <div id="workout-type-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">累计运动次数</div>
+          <div id="wk-count" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="wk-freq" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">总运动时长</div>
+          <div id="wk-hours" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="wk-avg-dur" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">累计活动热量</div>
+          <div id="wk-cal" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="wk-cal-sub" class="text-xs text-[var(--muted-foreground)] mt-1">千卡 (kcal)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">累计运动距离</div>
+          <div id="wk-dist" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="wk-dist-sub" class="text-xs text-[var(--muted-foreground)] mt-1">公里 (km)</div>
+        </div>
+      </div>
+
+      <!-- Full-width Workout Calendar Heatmap -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h2 id="workout-hm-title" class="text-sm font-semibold">运动打卡日历热力图</h2>
+            <p id="workout-hm-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">颜色越深代表当日训练时长越长，点击上方运动类型可切换单项打卡</p>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <select id="select-workout-hm-year" aria-label="选择运动热力图年份" class="px-2 py-1 rounded-md text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">
+              <option value="rolling">近一年</option>
+            </select>
+            <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+              <span>少</span>
+              <span class="w-3 h-3 rounded-sm inline-block opacity-25" style="background: var(--chart-1)"></span>
+              <span class="w-3 h-3 rounded-sm inline-block opacity-50" style="background: var(--chart-1)"></span>
+              <span class="w-3 h-3 rounded-sm inline-block opacity-75" style="background: var(--chart-1)"></span>
+              <span class="w-3 h-3 rounded-sm inline-block" style="background: var(--chart-1)"></span>
+              <span>多</span>
+            </div>
+          </div>
+        </div>
+        <div id="chart-workout-heatmap" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold">运动类型分布</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">按累计时长排序，点击任意类型同步筛选全页</p>
+          </div>
+          <div id="chart-workout-types" class="space-y-2"></div>
+        </div>
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="workout-trend-title" class="text-sm font-semibold">运动趋势折线图</h2>
+              <p id="workout-trend-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">追踪单次运动表现变化或每周总运动量</p>
+            </div>
+            <div id="workout-metric-pills" class="flex items-center gap-1 flex-wrap">
+              <button type="button" class="wk-metric-btn sub-pill px-2 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-wk-metric="duration" aria-pressed="true">单次时长</button>
+              <button type="button" class="wk-metric-btn sub-pill px-2 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-wk-metric="calories" aria-pressed="false">热量</button>
+              <button type="button" class="wk-metric-btn sub-pill px-2 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer hidden" data-wk-metric="distance" aria-pressed="false">距离</button>
+              <button type="button" class="wk-metric-btn sub-pill px-2 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer hidden" data-wk-metric="pace" aria-pressed="false">配速</button>
+              <button type="button" class="wk-metric-btn sub-pill px-2 py-1 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer" data-wk-metric="weekly" aria-pressed="false">周总时长</button>
+            </div>
+          </div>
+          <div id="chart-workout-trend" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-sm font-semibold">运动记录明细</h2>
+          <div id="workout-table-meta" class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-4 font-medium">日期</th>
+                <th class="py-2.5 px-3 font-medium">类型</th>
+                <th class="py-2.5 px-3 font-medium">时长</th>
+                <th class="py-2.5 px-3 font-medium">距离</th>
+                <th class="py-2.5 px-3 font-medium">配速 / 均速</th>
+                <th class="py-2.5 px-3 font-medium">热量</th>
+                <th class="py-2.5 pl-3 font-medium">来源</th>
+              </tr>
+            </thead>
+            <tbody id="workout-table-body" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: STEPS (步数)                                                  -->
+    <!-- =================================================================== -->
+    <section id="panel-steps" class="hidden space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">日均步数</div>
+          <div id="st-avg" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="st-days" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div id="st-goal-label" class="text-xs text-[var(--muted-foreground)]">8,000 步达标率</div>
+          <div id="st-goal-pct" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="st-goal-days" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">达标连胜</div>
+          <div id="st-streak" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="st-streak-sub" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">最高单日 / 区间累计</div>
+          <div id="st-max" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="st-total-sub" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-sm font-semibold">每日步数趋势</h2>
+            <p id="steps-trend-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">绿色代表达到目标，虚线为每日步数参考线</p>
+          </div>
+          <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+            每日目标
+            <select id="select-step-goal" class="px-2 py-1 rounded-md text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">
+              <option value="6000">6,000 步</option>
+              <option value="8000" selected>8,000 步</option>
+              <option value="10000">10,000 步</option>
+              <option value="12000">12,000 步</option>
+            </select>
+          </label>
+        </div>
+        <div id="chart-steps" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold">星期步数分布</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">周一至周日平均步数</p>
+          </div>
+          <div id="chart-steps-weekday" class="w-full overflow-x-auto"></div>
+        </div>
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-sm font-semibold">步数打卡日历热力图</h2>
+              <p id="steps-hm-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">颜色越深代表当日步数越高</p>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <select id="select-steps-hm-year" aria-label="选择步数热力图年份" class="px-2 py-1 rounded-md text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] tabular-nums">
+                <option value="rolling">近一年</option>
+              </select>
+              <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                <span>少</span>
+                <span class="w-3 h-3 rounded-sm inline-block opacity-25" style="background: var(--success)"></span>
+                <span class="w-3 h-3 rounded-sm inline-block opacity-50" style="background: var(--success)"></span>
+                <span class="w-3 h-3 rounded-sm inline-block opacity-75" style="background: var(--success)"></span>
+                <span class="w-3 h-3 rounded-sm inline-block" style="background: var(--success)"></span>
+                <span>多</span>
+              </div>
+            </div>
+          </div>
+          <div id="chart-steps-heatmap" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: BODY & VITALS (身体指标：心率、静息心率、血氧、HRV、呼吸、体重) -->
+    <!-- =================================================================== -->
+    <section id="panel-vitals" class="hidden space-y-5">
+      <!-- Collapsible Body Age & Healthspan Card (NTNU HUNT VO2max + 7-Factor Lifestyle/Physiological Model) -->
+      <div id="card-body-age" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <button id="btn-ba-toggle" type="button" aria-expanded="false" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--secondary)]/40 transition cursor-pointer">
+          <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
+            <h2 class="text-sm font-semibold shrink-0">身体年龄与体能评估</h2>
+            <span id="ba-header-summary" class="flex items-center gap-1.5 flex-wrap text-xs text-[var(--muted-foreground)] tabular-nums">未设置基础档案 · 点击展开填写</span>
+          </div>
+          <span class="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)] shrink-0">
+            <span id="ba-toggle-label">展开</span>
+            <svg id="ba-toggle-chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </button>
+
+        <div id="ba-collapse-body" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[var(--border)] space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="ba-window-badge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] tabular-nums">近 180 天基线</span>
+              <p id="ba-subtitle" class="text-xs text-[var(--muted-foreground)]">融合 NTNU HUNT 心肺模型与睡眠、步数、运动、静息心率及体成分 7 维测算</p>
+            </div>
+            <button id="btn-ba-edit-profile" type="button" class="hidden px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">编辑基础档案</button>
+          </div>
+
+          <!-- Inline Profile Setup Form (shown when profile incomplete or user clicks Edit) -->
+          <form id="ba-profile-form" class="hidden bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+            <div class="text-xs text-[var(--muted-foreground)]">填写一次基础资料（自动云端同步，用于计算 BMI 与匹配同龄同性别常模）：</div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label for="ba-input-birthyear" class="block text-[11px] text-[var(--muted-foreground)] mb-1">出生年份</label>
+                <input id="ba-input-birthyear" type="number" min="1920" max="2015" placeholder="例如 1995" required class="w-full px-3 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">性别</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-ba-sex="male" aria-pressed="true" class="ba-sex-btn sub-pill py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">男</button>
+                  <button type="button" data-ba-sex="female" aria-pressed="false" class="ba-sex-btn sub-pill py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">女</button>
+                </div>
+              </div>
+              <div>
+                <label for="ba-input-height" class="block text-[11px] text-[var(--muted-foreground)] mb-1">身高 (cm)</label>
+                <input id="ba-input-height" type="number" min="120" max="230" step="0.5" placeholder="例如 175" required class="w-full px-3 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="submit" class="flex-1 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">保存并计算</button>
+                <button id="btn-ba-cancel-edit" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition cursor-pointer">取消</button>
+              </div>
+            </div>
+            <div id="ba-profile-msg" class="hidden text-xs text-[var(--error)]"></div>
+          </form>
+
+          <!-- Body Age Results -->
+          <div id="ba-content" class="hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+              <div class="lg:col-span-5 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs text-[var(--muted-foreground)]">综合身体年龄</span>
+                  <span id="ba-delta-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full tabular-nums">--</span>
+                </div>
+                <div class="flex items-baseline gap-2.5 tabular-nums">
+                  <span id="ba-age-value" class="text-3xl sm:text-4xl font-bold tracking-tight">--</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">岁 · 实际 <span id="ba-chrono-age">--</span> 岁</span>
+                </div>
+                <div id="ba-summary-hint" class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">--</div>
+              </div>
+              <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">NTNU 心肺体能年龄</div>
+                  <div id="ba-cardio-age" class="text-xl font-semibold tabular-nums mt-1">--</div>
+                  <div id="ba-vo2-sub" class="text-[11px] text-[var(--muted-foreground)] mt-1 tabular-nums">--</div>
+                </div>
+                <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">近 30 天衰老速率</div>
+                  <div id="ba-pace-val" class="text-xl font-semibold tabular-nums mt-1">--</div>
+                  <div id="ba-pace-sub" class="text-[11px] text-[var(--muted-foreground)] mt-1">--</div>
+                </div>
+                <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between">
+                  <div class="text-[11px] text-[var(--muted-foreground)]">体成分 / 档案</div>
+                  <div id="ba-bmi-val" class="text-xl font-semibold tabular-nums mt-1">--</div>
+                  <div id="ba-bmi-sub" class="text-[11px] text-[var(--muted-foreground)] mt-1 tabular-nums">--</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-[var(--foreground)]">7 维加减岁拆解</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">绿色（−）代表更年轻 · 橙色（+）代表可优先改善</span>
+              </div>
+              <div id="ba-factors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+            </div>
+
+            <div class="pt-1 space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <span class="text-xs font-medium text-[var(--foreground)]">按月身体年龄走势</span>
+                <span id="ba-trend-subtitle" class="text-[11px] text-[var(--muted-foreground)]">按滚动 90 天指标逐月评估，虚线为对应时期实际年龄</span>
+              </div>
+              <div id="chart-body-age-trend" class="w-full overflow-x-auto"></div>
+            </div>
+
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed pt-1 border-t border-[var(--border)]">
+              注：心肺年龄与估算 VO₂max 基于挪威 NTNU HUNT 队列公式（Nes et al. 2011/2014），综合身体年龄结合 WHOOP Healthspan 风格的 7 维生活习惯风险权重测算，用于追踪长期健康趋势与定位改善方向，不替代临床体检或验血生物年龄。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">平均心率 / 静息心率</div>
+          <div id="vt-hr" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="vt-hr-sub" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">平均血氧 SpO2</div>
+          <div id="vt-spo2" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="vt-spo2-sub" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">平均 HRV（心率变异性）</div>
+          <div id="vt-hrv" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="vt-hrv-sub" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">最新体重 / 体脂</div>
+          <div id="vt-weight" class="text-xl sm:text-2xl font-semibold tabular-nums mt-1.5">--</div>
+          <div id="vt-weight-sub" class="text-xs text-[var(--muted-foreground)] mt-1">--</div>
+        </div>
+      </div>
+
+      <!-- Heart Rate Range & Resting HR Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">每日心率区间与静息心率</h2>
+            <p id="hr-chart-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">竖条为最低–最高心率范围，圆点为静息心率（或日均心率）</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block opacity-45" style="background: var(--chart-4)"></span>日心率区间</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1)"></span>静息 / 均心率</span>
+          </div>
+        </div>
+        <div id="chart-hr" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <!-- Dynamic Weight Trend Card (auto-hidden when no weight records exist) -->
+      <div id="card-weight-chart" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">体重趋势与平滑均线</h2>
+            <p id="weight-chart-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">实心点为单次称重，深色实线为 7 次平滑趋势</p>
+          </div>
+          <div id="weight-delta-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums self-start sm:self-auto">--</div>
+        </div>
+        <div id="chart-weight" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <!-- HRV (with Personal Baseline Band) + SpO2 Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold">HRV（心率变异性）趋势</h2>
+            <p id="hrv-chart-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">绿色区间带为个人正常基线（越高通常代表恢复越好）</p>
+          </div>
+          <div id="chart-hrv" class="w-full overflow-x-auto"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold">血氧饱和度（SpO2）趋势</h2>
+            <p id="spo2-chart-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">绿色区间带为个人正常血氧基线（腕式测量常比指夹偏低 2–3%）</p>
+          </div>
+          <div id="chart-spo2" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Weight / Body Fat / Resp Rate / BP Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm font-semibold">近期身体指标明细（心率 · 血氧 · HRV · 呼吸 · 体重 · 血压）</h2>
+        <div class="w-full overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-3 font-medium">日期</th>
+                <th class="py-2.5 px-2 font-medium">心率 (均/静息)</th>
+                <th class="py-2.5 px-2 font-medium">血氧 SpO2</th>
+                <th class="py-2.5 px-2 font-medium">HRV</th>
+                <th class="py-2.5 px-2 font-medium">呼吸频率</th>
+                <th class="py-2.5 px-2 font-medium">体重 / 体脂</th>
+                <th class="py-2.5 pl-2 font-medium">血压</th>
+              </tr>
+            </thead>
+            <tbody id="vitals-table-body" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom App Navigation (hidden until signed in) -->
+  <nav id="mobile-bottom-nav" class="hidden sm:hidden mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/90 grid-cols-4 pt-2" role="tablist" aria-label="主导航">
+    <button class="tab-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] text-[var(--muted-foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)] rounded-md" role="tab" data-tab="sleep" aria-selected="true">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <span>睡眠</span>
+    </button>
+    <button class="tab-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] text-[var(--muted-foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)] rounded-md" role="tab" data-tab="workouts" aria-selected="false">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+      <span>运动</span>
+    </button>
+    <button class="tab-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] text-[var(--muted-foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)] rounded-md" role="tab" data-tab="steps" aria-selected="false">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+      <span>步数</span>
+    </button>
+    <button class="tab-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] text-[var(--muted-foreground)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)] rounded-md" role="tab" data-tab="vitals" aria-selected="false">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+      <span>身体指标</span>
+    </button>
+  </nav>
+
+  <!-- Tooltip -->
+  <div id="tooltip" class="fixed opacity-0 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg shadow-lg px-3 py-2 text-xs max-w-xs"></div>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.5);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">导入历史健康数据</h3>
+        <button id="btn-close-import" aria-label="关闭弹窗" class="p-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer text-sm">✕</button>
+      </div>
+      <div id="drop-zone" class="border-2 border-dashed border-[var(--border)] rounded-xl p-6 text-center space-y-2 hover:border-[var(--primary)] transition cursor-pointer">
+        <div class="text-sm font-medium">拖入文件到此处，或点击选择文件</div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          支持 Apple Health <code>export.xml</code>（自动提取睡眠阶段、心率、静息心率、HRV、血氧、呼吸、体重、血压、步数、运动）、AutoSleep CSV 或 JSON 备份。
+        </p>
+        <input id="file-input" type="file" multiple accept=".xml,.csv,.json" class="hidden" />
+      </div>
+      <div id="import-progress-wrap" class="hidden space-y-1.5">
+        <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span id="import-status-text">正在解析...</span>
+          <span id="import-pct" class="tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="import-bar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end pt-1">
+        <button id="btn-close-import-2" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Auto-Push Setup Modal -->
+  <div id="phone-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.5);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">三星手机自动推送配置</h3>
+        <button id="btn-close-phone" aria-label="关闭弹窗" class="p-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer text-sm">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        在三星手机上的 <strong>HealthSync</strong> 应用中填入下方推送地址和专属密钥，即可每 12 小时自动上传睡眠切片、运动、步数以及心率/血氧/HRV/体重等身体指标。
+      </p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">推送地址（Endpoint URL）</label>
+          <div class="flex gap-2">
+            <input id="push-endpoint-input" type="text" readonly class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            <button id="btn-copy-endpoint" class="shrink-0 px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">复制</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">个人推送密钥（X-Sync-Token）</label>
+          <div class="flex gap-2">
+            <input id="push-token-input" type="text" readonly placeholder="点击下方按钮生成专属密钥" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            <button id="btn-copy-token" class="shrink-0 px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">复制</button>
+          </div>
+          <p id="push-token-hint" class="text-[var(--muted-foreground)] mt-1.5"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+        <button id="btn-gen-token" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+          生成 / 重置推送密钥
+        </button>
+        <button id="btn-close-phone-2" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=27"></script>
+</body>
+</html>
