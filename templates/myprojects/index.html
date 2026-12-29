@@ -1,92 +1,49 @@
-{% extends 'myprojects/base.html' %}
+{% extends 'basic/base.html' %}
+{% from 'partials/icons.html' import icon %}
+
 {% block title %}{{ title }}{% endblock %}
-{% block style %}
-{{ super() }}
-<style>
-    .project-row {
-        margin: 8px -16px;
-    }
 
-    .project-row,
-    .project-row > .project-column {
-        padding: 8px;
-    }
-
-    .project-column {
-        float: left;
-        margin-bottom: 5%;
-        width: 45%;
-    }
-
-    .project-row:after {
-        content: "";
-        display: table;
-        clear: both;
-    }
-
-    .project-content {
-        background-color: white;
-        padding: 10px;
-    }
-
-    @media screen and (max-width: 900px) {
-        .project-column {
-            width: 50%;
-        }
-    }
-
-    @media screen and (max-width: 600px) {
-        .project-column {
-            width: 100%;
-        }
-    }
-</style>
+{% block header_breadcrumb %}
+<span class="brand-sep">/</span>
+<span class="brand-crumb">projects</span>
 {% endblock %}
-{% block main %}
-<div class="project-row">
-    {% for project in project_list %}
-    <div class="project-column">
-        <div class="project-content">
-            <a href="{{ project.url }}"><img src="{{ project.image }}" alt="Cover Image" style="width:100%; max-width:400px; height: 200px; object-fit: cover;"></a>
-            <h3 class="entry-title" style="margin-bottom: 10px; font-size: 1.4em">
-                <a href="{{ project.url }}">{{ project.title }}</a>
-            </h3>
-            <div class="entry-meta">
-                <span class="project-category"><a href="{{ url('/projects/category/' ~ project.category.slug ~ '/') }}">{{ project.category.name }}</a></span>
-                <span class="project-date"><a href="{{ url('/projects/archives/' ~ project.created_time.year ~ '/') }}"><time class="entry-date" datetime="{{ project.date_iso }}">{{ project.created_time.year }}</time></a></span>
-                {% if project.source or project.demo %}
-                <br>
-                {% if project.source %}<span><a class="source-code" href="{{ project.source }}">Source Code</a></span>{% endif %}
-                {% if project.demo %}<span {% if project.source %}style="padding-left: 20px"{% endif %}><a class="demo-link" href="{{ project.demo }}">Demo Link</a></span>{% endif %}
-                {% endif %}
-            </div>
-        </div>
+
+{% block main_body %}
+<div class="stage-stack" style="gap:24px;">
+  <div class="stage-bar" style="margin-bottom:0;">
+    <div>
+      <p class="stage-eyebrow">{{ filter_label or 'ENGINEERING ARCHIVE' }}</p>
+      <h1 class="stage-h1" style="font-size:30px;">{{ title.split('|')[0].strip() }}</h1>
     </div>
-    {% else %}
-    <div class="no-project">No projects!</div>
+    <a class="btn btn-sm" href="{{ url('/') }}">← <span data-i18n="dock.back">Showcase</span></a>
+  </div>
+
+  <div class="floating-grid">
+    {% for project in project_list %}
+    <a class="float-card" href="{{ project.url }}" style="color:inherit;">
+      <div class="float-cover">
+        {% if project.image %}<img src="{{ project.image }}" alt="{{ project.title }}" loading="lazy">{% endif %}
+        <div class="cover-hud">
+          <span class="hud-index">{{ "%02d"|format(loop.index) }}</span>
+          <span class="hud-status{% if project.demo %} is-live{% endif %}">{{ project.status }}</span>
+        </div>
+      </div>
+      <div class="float-body">
+        <div>
+          <div class="float-meta-top">
+            <span class="cat-label">{{ project.category.name }}</span>
+            <span class="meta-mono" style="color:var(--fg-subtle);">{{ project.date_month_year }}</span>
+          </div>
+          <h2 class="float-title">{{ project.title }}</h2>
+          <p class="float-desc">{{ project.excerpt }}</p>
+        </div>
+        <div class="float-footer">
+          <span class="meta-item"><span class="lang-dot" style="background:{{ project.language_color }};"></span>{{ project.language }}</span>
+          {% if project.stars > 0 %}<span class="meta-mono">★ {{ project.stars }}</span>{% endif %}
+        </div>
+      </div>
+    </a>
     {% endfor %}
+  </div>
 </div>
-{% if pagination.is_paginated %}
-<div class="pagination">
-    {% if pagination.first %}
-    <a href="{{ pagination.first_url }}">1</a>
-    {% endif %}
-    {% if pagination.left %}
-        {% if pagination.left_has_more %}<span>...</span>{% endif %}
-        {% for item in pagination.left %}
-        <a href="{{ item.url }}">{{ item.num }}</a>
-        {% endfor %}
-    {% endif %}
-    <a href="{{ pagination.current_url }}" style="color: red">{{ pagination.current_page }}</a>
-    {% if pagination.right %}
-        {% for item in pagination.right %}
-        <a href="{{ item.url }}">{{ item.num }}</a>
-        {% endfor %}
-        {% if pagination.right_has_more %}<span>...</span>{% endif %}
-    {% endif %}
-    {% if pagination.last %}
-    <a href="{{ pagination.last_url }}">{{ pagination.total_pages }}</a>
-    {% endif %}
-</div>
-{% endif %}
 {% endblock %}

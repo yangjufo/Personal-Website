@@ -1,157 +1,138 @@
 {% extends 'basic/base.html' %}
-{% block title %}Welcome | Jian Yang{% endblock %}
-{% block style %}
-    <link rel="stylesheet" href="{{ url('/static/basic/css/mycalendar.css') }}">
-    <style>
-        .index-row {
-            margin: 8px -16px;
-        }
+{% from 'partials/icons.html' import icon %}
+{% from 'partials/project_card.html' import floating_card %}
+{% from 'partials/timeline.html' import render_floating_timeline %}
 
-        .index-row,
-        .index-row > .index-column {
-            padding: 8px;
-        }
+{% block title %}{{ profile.name }} — Selected Projects{% endblock %}
+{% block meta_description %}Selected software engineering projects by {{ profile.name }} ({{ stats.year_span }}): systems, databases, data visualization, mobile &amp; developer tools.{% endblock %}
 
-        .index-column {
-            float: left;
-            margin-bottom: 5%;
-            width: 45%;
-        }
-
-        .index-row:after {
-            content: "";
-            display: table;
-            clear: both;
-        }
-
-        .index-content {
-            background-color: white;
-        }
-
-        @media screen and (max-width: 900px) {
-            .index-column {
-                width: 50%;
-            }
-        }
-
-        @media screen and (max-width: 600px) {
-            .index-column {
-                width: 100%;
-            }
-        }
-
-        .welcome-p {
-            margin-top: 5%;
-            font-size: 1.4em;
-        }
-
-        .list-li {
-            font-size: 1.2em;
-            margin-bottom: 1%;
-        }
-    </style>
+{% block dock_center %}
+<nav class="mode-capsule" aria-label="Showcase view mode">
+  <button type="button" class="mode-btn is-active" data-stage-mode="all">
+    <span data-i18n="dock.all">All</span>
+  </button>
+  <button type="button" class="mode-btn" data-stage-mode="cards">
+    {{ icon('grid', 'icon icon-sm') }}
+    <span data-i18n="dock.cards">Cards</span>
+    <span class="mode-counter" id="cards-count">{{ all_projects|length }}</span>
+  </button>
+  <button type="button" class="mode-btn" data-stage-mode="timeline">
+    {{ icon('clock', 'icon icon-sm') }}
+    <span data-i18n="dock.timeline">Timeline</span>
+    <span class="mode-counter" id="timeline-count">{{ timeline_total }}</span>
+  </button>
+</nav>
 {% endblock %}
+
 {% block main_body %}
-    <div class="container">
-        <div class="index-row">
-            <div class="index-column">
-                <section class="calendar-month" id="calendar-widget">
-                    <header class="calendar-header">
-                        <h1 class="calendar-h1" id="calendar-title"></h1>
-                    </header>
-
-                    <article class="calendar-article">
-                        <div class="days">
-                            <b>SU</b>
-                            <b>MO</b>
-                            <b>TU</b>
-                            <b>WE</b>
-                            <b>TH</b>
-                            <b>FR</b>
-                            <b>SA</b>
-                        </div>
-                        <div class="dates" id="calendar-dates"></div>
-                    </article>
-                </section>
-            </div>
-            <div class="index-column">
-                <div class="index-content">
-                    <h1>Welcome</h1>
-                    <p align="justify" class="welcome-p">Thanks for stopping by. Hope you can
-                        find resources here on creativity, innovation and fun! Use the
-                        <a href="{{ url('/blog/') }}" class="underline-a" data-hover="Blog">Blog</a>
-                        <a href="{{ url('/projects/') }}" class="underline-a" data-hover="Projects">Projects</a>
-                        links to explore.</p>
-                    <p align="justify" class="welcome-p">Here are a few recent postings and projects:</p>
-                    <ul>
-                        {% for post in recent_posts %}
-                            <li class="list-li">
-                                <a class="underline-a" href="{{ post.url }}">{{ post.title }}</a>
-                            </li>
-                        {% else %}
-                            <li class="list-li">No post!</li>
-                        {% endfor %}
-                    </ul>
-                    <ul>
-                        {% for project in recent_projects %}
-                            <li class="list-li">
-                                <a class="underline-a" href="{{ project.url }}">{{ project.title }}</a> -- {{ project.excerpt }}
-                            </li>
-                        {% else %}
-                            <li class="list-li">No project!</li>
-                        {% endfor %}
-                    </ul>
-                    <div class="follow-me" style="margin-top:5%;">
-                        <h3 style="margin-bottom:6%;">Follow <a href="{{ url('/about/') }}" class="underline-a">me</a></h3>
-                        <ul class="social" style="float: left;">
-                            <li class="email" title="yangjufo@gmail.com"><a href="mailto:yangjufo@gmail.com" target="_top"><span class="ion-email"></span></a></li>
-                            <li class="github" title="https://github.com/yangjufo"><a href="https://github.com/yangjufo"><span class="ion-social-github"></span></a></li>
-                            <li class="linkedin" title="https://www.linkedin.com/in/jianyang995"><a href="https://www.linkedin.com/in/jianyang995/"><span class="ion-social-linkedin"></span></a></li>
-                            <li class="facebook" title="https://www.facebook.com/yangjufo"><a href="https://www.facebook.com/yangjufo"><span class="ion-social-facebook"></span></a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="stage-stack" id="showcase-stage" data-mode="all">
+  <!-- 1. Floating Cards Showcase (ZERO personal info, ZERO pagination — all 9 projects!) -->
+  <section id="cards-section" aria-labelledby="stage-heading">
+    <div class="stage-bar">
+      <div class="stage-title-block">
+        <p class="stage-eyebrow" data-i18n="stage.eyebrow">ENGINEERING ARCHIVE · 2017—2026</p>
+        <h1 class="stage-h1" id="stage-heading" data-i18n="stage.title">Selected Projects</h1>
+        <p class="stage-sub" data-i18n="stage.sub">Systems, data visualization, mobile &amp; developer tooling — click any card to inspect.</p>
+      </div>
     </div>
-{% endblock %}
-{% block scripts %}
-<script>
-(function () {
-    var months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-    ];
-    var now = new Date();
-    var year = now.getFullYear();
-    var month = now.getMonth();
-    var today = now.getDate();
 
-    document.getElementById("calendar-title").textContent = months[month] + " " + year;
+    <!-- Floating Filter & Sort Glass Bar -->
+    <div class="floating-filter-bar">
+      <div class="pill-group" role="group" aria-label="Filter by category">
+        <button type="button" class="filter-pill is-active" data-cat-filter="all" data-i18n="filter.all">All</button>
+        {% for cat in project_categories %}
+        <button
+          type="button"
+          class="filter-pill"
+          data-cat-filter="{{ cat.slug }}"
+          data-en="{{ cat.name }}"
+          data-zh="{{ cat.name_zh }}"
+        >{{ cat.name }}</button>
+        {% endfor %}
+      </div>
 
-    var firstDay = new Date(year, month, 1).getDay();
-    var daysInMonth = new Date(year, month + 1, 0).getDate();
-    var daysInPrevMonth = new Date(year, month, 0).getDate();
+      <div class="filter-controls-right">
+        <input
+          type="search"
+          class="input-glass"
+          id="stage-search"
+          data-i18n-placeholder="filter.search"
+          placeholder="Filter projects..."
+          aria-label="Filter projects"
+        >
+        <select class="select-glass" id="stage-sort" aria-label="Sort projects">
+          <option value="featured" data-i18n="sort.featured">Featured</option>
+          <option value="newest" data-i18n="sort.newest">Newest</option>
+          <option value="stars" data-i18n="sort.stars">Most Stars</option>
+        </select>
+      </div>
+    </div>
 
-    var container = document.getElementById("calendar-dates");
-    var html = "";
+    <div class="floating-grid" id="floating-grid">
+      {% for project in all_projects %}
+      {{ floating_card(project, loop.index0) }}
+      {% endfor %}
+    </div>
 
-    for (var i = firstDay - 1; i >= 0; i--) {
-        html += '<span class="disable">' + (daysInPrevMonth - i) + "</span>";
-    }
-    for (var d = 1; d <= daysInMonth; d++) {
-        if (d === today) {
-            html += '<span class="active">' + d + "</span>";
-        } else {
-            html += "<span>" + d + "</span>";
-        }
-    }
-    var totalCells = firstDay + daysInMonth;
-    var remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
-    for (var n = 1; n <= remainder; n++) {
-        html += '<span class="disable">' + n + "</span>";
-    }
-    container.innerHTML = html;
-})();
-</script>
+    <div class="empty-box" id="cards-empty" data-i18n="timeline.empty">
+      No projects match your current filter.
+    </div>
+  </section>
+
+  <!-- 2. Floating Project Timeline (2017–2026) -->
+  <section id="timeline-section" aria-labelledby="timeline-heading">
+    <div class="section-heading-bar">
+      <h2 class="section-h2" id="timeline-heading">
+        <span data-i18n="timeline.title">Build Timeline</span>
+        <span class="badge badge-cyan meta-mono">{{ stats.year_span }}</span>
+      </h2>
+      <span style="font-size:13px;color:var(--fg-muted);" data-i18n="timeline.sub">Chronological project builds</span>
+    </div>
+
+    <!-- Year Scrubber Glass Bar -->
+    <div class="year-dock">
+      <div class="year-scrubber" role="group" aria-label="Filter timeline by year">
+        <button type="button" class="year-chip is-active" data-year-filter="all">
+          <span class="year-chip-pip lvl-4"></span>
+          <span data-i18n="timeline.all_years">All Years</span>
+          <span class="meta-mono" style="color:var(--fg-subtle);">{{ timeline_total }}</span>
+        </button>
+        {% for slot in timeline_cadence|reverse %}
+        {% if slot.count > 0 %}
+        <button type="button" class="year-chip" data-year-filter="{{ slot.year }}">
+          <span class="year-chip-pip lvl-{{ slot.level }}"></span>
+          <span>{{ slot.year }}</span>
+          <span class="meta-mono" style="color:var(--fg-subtle);">{{ slot.count }}</span>
+        </button>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <button type="button" class="btn btn-sm" id="timeline-reset-btn" style="display:none;" data-i18n="timeline.reset">
+        Reset
+      </button>
+    </div>
+
+    {{ render_floating_timeline(timeline_groups, 'timeline-empty') }}
+  </section>
+</div>
+
+<!-- Slide-Over Floating Glass Detail Drawer -->
+<div class="drawer-backdrop" id="project-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Project details">
+  <div class="drawer-panel">
+    <div class="drawer-topbar">
+      <span class="meta-mono" id="drawer-top-meta" style="color:var(--fg-muted);">Project</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="btn btn-sm" id="drawer-standalone-link" href="#">
+          <span data-i18n="drawer.open_page">Standalone Page</span>
+          {{ icon('external', 'icon icon-sm') }}
+        </a>
+        <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close drawer">✕</button>
+      </div>
+    </div>
+    <div class="drawer-scroll" id="drawer-body"></div>
+  </div>
+</div>
+
+<script type="application/json" id="projects-drawer-data">{{ projects_drawer_json|safe }}</script>
 {% endblock %}

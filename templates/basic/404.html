@@ -1,0 +1,14 @@
+{% extends 'basic/base.html' %}
+
+{% block title %}404 | {{ profile.name }}{% endblock %}
+
+{% block main_body %}
+<section class="glass-panel" style="max-width:560px;margin:56px auto;text-align:center;">
+  <div class="panel-bar"><span>404 · NOT FOUND</span><span>{{ profile.handle }}</span></div>
+  <div class="markdown-body" style="padding:44px 28px;">
+    <h1 style="font-size:56px;margin:0 0 12px;">404</h1>
+    <p style="color:var(--fg-muted);margin-bottom:24px;">This route could not be found.</p>
+    <a class="btn btn-primary" href="{{ url('/') }}">Return to Showcase</a>
+  </div>
+</section>
+{% endblock %}

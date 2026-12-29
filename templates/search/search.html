@@ -1,84 +1,102 @@
-{% extends 'myblog/base.html' %}
+{% extends 'basic/base.html' %}
+
 {% block title %}{{ title }}{% endblock %}
-{% block main %}
-<div id="search-results">
-    <p>Loading search...</p>
+
+{% block header_breadcrumb %}
+<span class="brand-sep">/</span>
+<span class="brand-crumb">search</span>
+{% endblock %}
+
+{% block main_body %}
+<div class="stage-stack" style="gap:20px;max-width:860px;margin:0 auto;">
+  <div class="stage-bar" style="margin-bottom:0;">
+    <div>
+      <p class="stage-eyebrow">INDEX SEARCH</p>
+      <h1 class="stage-h1" style="font-size:30px;" data-en="Search Archive" data-zh="检索全部项目">Search Archive</h1>
+    </div>
+    <span class="meta-mono" id="search-count" style="color:var(--fg-muted);"></span>
+  </div>
+
+  <div class="floating-filter-bar" style="margin-bottom:0;">
+    <form id="page-search-form" style="display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;">
+      <input type="search" name="q" id="page-search-input" class="input-glass" style="flex:1;width:auto;" placeholder="Search projects, stack, or keywords..." autofocus>
+      <div class="pill-group">
+        <button type="button" class="filter-pill is-active" data-search-type="all">All</button>
+        <button type="button" class="filter-pill" data-search-type="project">Project</button>
+        <button type="button" class="filter-pill" data-search-type="post">Note</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="search-results" style="display:flex;flex-direction:column;gap:12px;"></div>
 </div>
 {% endblock %}
+
 {% block scripts %}
 <script>
 (function () {
-    var container = document.getElementById("search-results");
-    var params = new URLSearchParams(window.location.search);
-    var query = (params.get("q") || "").trim();
+  var form = document.getElementById("page-search-form");
+  var input = document.getElementById("page-search-input");
+  var container = document.getElementById("search-results");
+  var countEl = document.getElementById("search-count");
+  var typeBtns = document.querySelectorAll("[data-search-type]");
+  var currentType = "all";
+  var itemsCache = [];
 
-    function escapeHtml(str) {
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
+  function esc(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderResults() {
+    var zh = document.documentElement.getAttribute("data-lang") === "zh";
+    var q = (input.value || "").trim().toLowerCase();
+    var matches = itemsCache.filter(function (item) {
+      if (currentType !== "all" && item.type !== currentType) return false;
+      if (!q) return true;
+      var hay = [item.title, item.title_zh, item.excerpt, item.excerpt_zh, item.category, item.language, (item.tags || []).join(" "), item.body].join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (countEl) countEl.textContent = matches.length + (zh ? " 条结果" : " results");
+    if (!matches.length) {
+      container.innerHTML = '<div class="empty-box is-visible">No matching results.</div>';
+      return;
     }
 
-    function escapeRegExp(str) {
-        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
+    container.innerHTML = matches.map(function (item) {
+      var title = zh && item.title_zh ? item.title_zh : item.title;
+      var excerpt = zh && item.excerpt_zh ? item.excerpt_zh : item.excerpt;
+      return (
+        '<a class="tl-float-card" href="' + esc(item.url) + '" style="display:block;color:inherit;">' +
+          '<div class="meta-cluster" style="margin-bottom:6px;flex-wrap:wrap;">' +
+            '<span class="badge ' + (item.type === "project" ? "badge-cyan" : "") + '">' + esc(item.type) + "</span>" +
+            (item.language ? '<span class="meta-item meta-mono"><span class="lang-dot" style="background:' + esc(item.language_color) + '"></span>' + esc(item.language) + "</span>" : "") +
+            (item.stars > 0 ? '<span class="meta-mono">★ ' + item.stars + "</span>" : "") +
+          "</div>" +
+          '<h2 style="margin:0 0 5px;font-family:var(--font-display);font-size:18px;">' + esc(title) + "</h2>" +
+          '<p style="margin:0;color:var(--fg-muted);font-size:13.5px;">' + esc(excerpt) + "</p>" +
+        "</a>"
+      );
+    }).join("");
+  }
 
-    function highlight(text, q) {
-        var safe = escapeHtml(text || "");
-        if (!q) return safe;
-        var re = new RegExp(escapeRegExp(escapeHtml(q)), "gi");
-        return safe.replace(re, function (m) {
-            return '<span class="highlighted">' + m + "</span>";
-        });
-    }
+  var params = new URLSearchParams(window.location.search);
+  input.value = (params.get("q") || "").trim();
+  typeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      currentType = b.getAttribute("data-search-type") || "all";
+      typeBtns.forEach(function (x) { x.classList.toggle("is-active", x === b); });
+      renderResults();
+    });
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); renderResults(); });
+  input.addEventListener("input", renderResults);
+  window.addEventListener("site:langchange", renderResults);
 
-    if (!query) {
-        container.innerHTML = "<p>Please input keyword to search.</p>";
-        return;
-    }
-
-    fetch("{{ url('/search-index.json') }}")
-        .then(function (res) { return res.json(); })
-        .then(function (posts) {
-            var qLower = query.toLowerCase();
-            var matches = posts.filter(function (p) {
-                return (p.title || "").toLowerCase().indexOf(qLower) !== -1 ||
-                       (p.body || "").toLowerCase().indexOf(qLower) !== -1 ||
-                       (p.category || "").toLowerCase().indexOf(qLower) !== -1;
-            });
-
-            if (!matches.length) {
-                container.innerHTML = '<div class="no-post">No results for "' + escapeHtml(query) + '".</div>';
-                return;
-            }
-
-            container.innerHTML = matches.map(function (p) {
-                var snippet = (p.body || "").slice(0, 240);
-                if ((p.body || "").length > 240) snippet += "...";
-                return (
-                    '<article class="post">' +
-                        '<header class="entry-header">' +
-                            '<h1 class="entry-title"><a href="' + escapeHtml(p.url) + '">' + highlight(p.title, query) + "</a></h1>" +
-                            '<div class="entry-meta">' +
-                                '<span class="post-category"><a href="' + escapeHtml(p.category_url) + '">' + escapeHtml(p.category) + "</a></span>" +
-                                '<span class="post-date"><time class="entry-date" datetime="' + escapeHtml(p.date_iso) + '">' + escapeHtml(p.date) + "</time></span>" +
-                            "</div>" +
-                        "</header>" +
-                        '<div class="entry-content clearfix">' +
-                            "<p>" + highlight(snippet, query) + "</p>" +
-                            '<div class="read-more cl-effect-14">' +
-                                '<a href="' + escapeHtml(p.url) + '" class="more-link">Read More <span class="meta-nav">&rarr;</span></a>' +
-                            "</div>" +
-                        "</div>" +
-                    "</article>"
-                );
-            }).join("");
-        })
-        .catch(function () {
-            container.innerHTML = '<div class="no-post">Failed to load search index.</div>';
-        });
+  fetch("{{ url('/search-index.json') }}")
+    .then(function (r) { return r.json(); })
+    .then(function (data) { itemsCache = Array.isArray(data) ? data : []; renderResults(); })
+    .catch(function () { container.innerHTML = '<div class="empty-box is-visible">Failed to load search index.</div>'; });
 })();
 </script>
 {% endblock %}

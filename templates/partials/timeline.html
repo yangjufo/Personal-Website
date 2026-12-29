@@ -1,0 +1,105 @@
+{% from 'partials/icons.html' import icon %}
+
+{% macro render_floating_timeline(timeline_groups, empty_id='timeline-empty') -%}
+<div class="timeline-stack">
+  {% for group in timeline_groups %}
+  <div class="tl-year-row" data-year="{{ group.year }}">
+    <div class="tl-year-sticky">
+      <h3 class="tl-year-num">{{ group.year }}</h3>
+      <span class="tl-year-sub">{{ group.count }} {{ 'project' if group.count == 1 else 'projects' }}</span>
+    </div>
+
+    <div class="tl-spine">
+      {% for ev in group.events %}
+      {% set proj = ev.project %}
+      {% set is_milestone = ev.event_type != 'launch' %}
+      <article
+        class="tl-entry"
+        data-slug="{{ proj.slug }}"
+        data-year="{{ ev.year }}"
+        data-category="{{ proj.category.slug }}"
+        data-event-type="{{ ev.event_type }}"
+        data-search="{{ proj.title }} {{ proj.title_zh }} {{ proj.repo_name }} {{ ev.summary }} {{ ev.summary_zh }} {{ proj.language }} {% for t in proj.tags %}{{ t.name }} {% endfor %}"
+      >
+        <div class="tl-dot" aria-hidden="true"></div>
+
+        <div
+          class="tl-float-card{% if is_milestone %} is-milestone{% elif proj.image %} is-launch{% endif %}"
+          tabindex="0"
+          role="button"
+          data-drawer-slug="{{ proj.slug }}"
+          aria-label="Inspect {{ proj.title }}"
+        >
+          {% if not is_milestone and proj.image %}
+          <div class="tl-thumb">
+            <img src="{{ proj.image }}" alt="{{ proj.title }}" loading="lazy">
+          </div>
+          {% endif %}
+
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <div class="meta-cluster" style="flex-wrap:wrap;gap:8px;">
+                <time class="meta-mono" style="color:var(--fg-muted);font-weight:600;" datetime="{{ ev.date_iso }}" data-en="{{ ev.date_display }}" data-zh="{{ ev.date_zh }}">{{ ev.date_display }}</time>
+                <span
+                  class="badge{% if ev.event_type in ['redesign', 'modernize'] %} badge-mint{% elif ev.event_type == 'launch' %} badge-cyan{% endif %}"
+                  data-en="{{ ev.badge }}"
+                  data-zh="{{ ev.badge_zh }}"
+                >{{ ev.badge }}</span>
+                <span class="cat-label" style="color:var(--fg-subtle);" data-en="{{ proj.category.name }}" data-zh="{{ proj.category.name_zh }}">{{ proj.category.name }}</span>
+              </div>
+
+              <div class="meta-cluster" style="font-size:12px;color:var(--fg-muted);">
+                <span class="meta-item">
+                  <span class="lang-dot" style="background-color: {{ proj.language_color }};"></span>
+                  <span>{{ proj.language }}</span>
+                </span>
+                {% if proj.stars > 0 %}
+                <span class="meta-item meta-mono">{{ icon('star', 'icon icon-sm') }} {{ proj.stars }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <h4 style="margin:0 0 5px;font-family:var(--font-display);font-size:{{ '14.5px' if is_milestone else '17px' }};font-weight:700;letter-spacing:-0.015em;" data-en="{{ proj.title }}" data-zh="{{ proj.title_zh }}">{{ proj.title }}</h4>
+            <p style="margin:0;font-size:13.5px;color:var(--fg-muted);line-height:1.56;" data-en="{{ ev.summary }}" data-zh="{{ ev.summary_zh }}">{{ ev.summary }}</p>
+
+            {% if not is_milestone %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-muted);flex-wrap:wrap;">
+              <div class="topic-row">
+                {% for tag in proj.tags[:4] %}
+                <span class="topic-chip">{{ tag.name }}</span>
+                {% endfor %}
+              </div>
+              <div class="card-action-row">
+                {% if proj.demo %}
+                <a class="micro-btn is-live" href="{{ proj.demo }}" target="_blank" rel="noopener noreferrer">
+                  {{ icon('external', 'icon icon-sm') }}
+                  <span data-i18n="card.live">Live</span>
+                </a>
+                {% elif proj.video %}
+                <a class="micro-btn" href="{{ proj.video }}" target="_blank" rel="noopener noreferrer">
+                  {{ icon('play', 'icon icon-sm') }}
+                  <span data-i18n="card.video">Video</span>
+                </a>
+                {% endif %}
+                {% if proj.source %}
+                <a class="micro-btn" href="{{ proj.source }}" target="_blank" rel="noopener noreferrer">
+                  {{ icon('github', 'icon icon-sm') }}
+                  <span data-i18n="card.code">Code</span>
+                </a>
+                {% endif %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="empty-box" id="{{ empty_id }}" data-i18n="timeline.empty">
+    No projects match your current filter.
+  </div>
+</div>
+{%- endmacro %}

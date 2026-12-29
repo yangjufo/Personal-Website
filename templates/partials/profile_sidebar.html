@@ -1,0 +1,113 @@
+{% from 'partials/icons.html' import icon %}
+<aside aria-label="Developer dossier">
+  <div class="dossier-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <img
+        class="profile-avatar"
+        src="{{ profile.avatar_url }}"
+        alt="{{ profile.name }}"
+        width="76"
+        height="76"
+      >
+      {% if profile.status %}
+      <span class="badge badge-mint">
+        <span>●</span>
+        <span data-en="{{ profile.status }}" data-zh="{{ profile.status_zh }}">{{ profile.status }}</span>
+      </span>
+      {% endif %}
+    </div>
+
+    <div>
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-0.025em;line-height:1.2;">{{ profile.name }}</div>
+      <div class="meta-mono" style="color:var(--accent-fg);margin-top:3px;">@{{ profile.handle }}</div>
+      <div style="font-size:13px;color:var(--fg-muted);margin-top:4px;" data-en="{{ profile.role }}" data-zh="{{ profile.role_zh }}">{{ profile.role }}</div>
+    </div>
+
+    <p style="margin:0;font-size:13.5px;color:var(--fg-muted);line-height:1.6;" data-en="{{ profile.bio }}" data-zh="{{ profile.bio_zh }}">{{ profile.bio }}</p>
+
+    <div class="metric-trio">
+      <div>
+        <span class="metric-val">{{ stats.project_count }}</span>
+        <span class="metric-lbl" data-i18n="about.projects">Projects</span>
+      </div>
+      <div>
+        <span class="metric-val">{{ stats.total_stars }}</span>
+        <span class="metric-lbl" data-i18n="about.stars">Stars</span>
+      </div>
+      <div>
+        <span class="metric-val">{{ stats.live_demos }}</span>
+        <span class="metric-lbl" data-i18n="about.live">Live</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <a class="btn btn-primary btn-sm" href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">
+        {{ icon('github', 'icon icon-sm') }}
+        <span>GitHub</span>
+      </a>
+      {% if profile.resume %}
+      <a class="btn btn-sm" href="{{ profile.resume }}" target="_blank" rel="noopener noreferrer">
+        {{ icon('file', 'icon icon-sm') }}
+        <span>Resume</span>
+      </a>
+      {% endif %}
+    </div>
+
+    <ul class="kv-list">
+      {% if profile.location %}
+      <li>
+        {{ icon('location', 'icon icon-sm') }}
+        <span data-en="{{ profile.location }}" data-zh="{{ profile.location_zh }}">{{ profile.location }}</span>
+      </li>
+      {% endif %}
+      {% if profile.website %}
+      <li>
+        {{ icon('link', 'icon icon-sm') }}
+        <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">{{ profile.website_label or profile.website }}</a>
+      </li>
+      {% endif %}
+      {% if profile.email %}
+      <li>
+        {{ icon('mail', 'icon icon-sm') }}
+        <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+      </li>
+      {% endif %}
+    </ul>
+
+    {% if stats.top_languages %}
+    <div style="padding-top:14px;border-top:1px solid var(--border-muted);">
+      <h2 class="side-label" data-i18n="about.lang_mix">Language Mix</h2>
+      <div class="lang-bar">
+        {% for lang in stats.top_languages %}
+        <span class="lang-bar-segment" style="width: {{ lang.percent }}%; background-color: {{ lang.color }};" title="{{ lang.name }} ({{ lang.count }})"></span>
+        {% endfor %}
+      </div>
+      <ul class="lang-legend">
+        {% for lang in stats.top_languages %}
+        <li>
+          <span class="lang-dot" style="background-color: {{ lang.color }};"></span>
+          <strong>{{ lang.name }}</strong>
+          <span>{{ lang.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div style="padding-top:14px;border-top:1px solid var(--border-muted);">
+      <h2 class="side-label" data-i18n="about.connect">Connect</h2>
+      <div class="social-row">
+        {% if profile.github %}
+        <a class="social-pill" href="{{ profile.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">{{ icon('github', 'icon') }}</a>
+        {% endif %}
+        {% if profile.linkedin %}
+        <a class="social-pill" href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">{{ icon('linkedin', 'icon') }}</a>
+        {% endif %}
+        {% if profile.email %}
+        <a class="social-pill" href="mailto:{{ profile.email }}" aria-label="Email">{{ icon('mail', 'icon') }}</a>
+        {% endif %}
+        <a class="social-pill" href="{{ url('/rss.xml') }}" aria-label="RSS">{{ icon('rss', 'icon') }}</a>
+      </div>
+    </div>
+  </div>
+</aside>

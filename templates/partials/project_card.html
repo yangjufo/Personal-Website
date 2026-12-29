@@ -1,0 +1,87 @@
+{% from 'partials/icons.html' import icon %}
+
+{% macro floating_card(project, order_index=0) -%}
+<article
+  class="float-card"
+  tabindex="0"
+  role="button"
+  aria-label="Inspect {{ project.title }}"
+  data-drawer-slug="{{ project.slug }}"
+  data-slug="{{ project.slug }}"
+  data-category="{{ project.category.slug }}"
+  data-language="{{ project.language_slug }}"
+  data-stars="{{ project.stars }}"
+  data-ts="{{ project.created_time.timestamp()|int }}"
+  data-order="{{ order_index }}"
+  data-search="{{ project.title }} {{ project.title_zh }} {{ project.repo_name }} {{ project.excerpt }} {{ project.excerpt_zh }} {{ project.category.name }} {{ project.language }} {% for t in project.tags %}{{ t.name }} {% endfor %}"
+>
+  <div class="float-cover">
+    {% if project.image %}
+    <img src="{{ project.image }}" alt="{{ project.title }}" loading="{{ 'eager' if order_index < 3 else 'lazy' }}">
+    {% endif %}
+    <div class="cover-hud">
+      <span class="hud-index">{{ "%02d"|format(order_index + 1) }}</span>
+      <span
+        class="hud-status{% if project.demo %} is-live{% elif project.stars >= 100 %} is-flagship{% endif %}"
+        data-en="{{ project.status }}"
+        data-zh="{{ project.status_zh }}"
+      >{{ project.status }}</span>
+    </div>
+  </div>
+
+  <div class="float-body">
+    <div>
+      <div class="float-meta-top">
+        <span class="cat-label" data-en="{{ project.category.name }}" data-zh="{{ project.category.name_zh }}">{{ project.category.name }}</span>
+        <span class="meta-mono" style="color:var(--fg-subtle);" data-en="{{ project.date_month_year }}" data-zh="{{ project.date_zh }}">{{ project.date_month_year }}</span>
+      </div>
+
+      <h3 class="float-title" data-en="{{ project.title }}" data-zh="{{ project.title_zh }}">{{ project.title }}</h3>
+      <p class="float-desc" data-en="{{ project.excerpt }}" data-zh="{{ project.excerpt_zh }}">{{ project.excerpt }}</p>
+
+      {% if project.tags %}
+      <div class="topic-row">
+        {% for tag in project.tags[:3] %}
+        <span class="topic-chip">{{ tag.name }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="float-footer">
+      <div class="meta-cluster">
+        <span class="meta-item">
+          <span class="lang-dot" style="background-color: {{ project.language_color }};"></span>
+          <span>{{ project.language }}</span>
+        </span>
+        {% if project.stars > 0 %}
+        <span class="meta-item meta-mono" title="GitHub Stars">
+          {{ icon('star', 'icon icon-sm') }}
+          <span>{{ project.stars }}</span>
+        </span>
+        {% endif %}
+      </div>
+
+      <div class="card-action-row">
+        {% if project.demo %}
+        <a class="micro-btn is-live" href="{{ project.demo }}" target="_blank" rel="noopener noreferrer">
+          {{ icon('external', 'icon icon-sm') }}
+          <span data-i18n="card.live">Live</span>
+        </a>
+        {% elif project.video %}
+        <a class="micro-btn" href="{{ project.video }}" target="_blank" rel="noopener noreferrer">
+          {{ icon('play', 'icon icon-sm') }}
+          <span data-i18n="card.video">Video</span>
+        </a>
+        {% endif %}
+        {% if project.source %}
+        <a class="micro-btn" href="{{ project.source }}" target="_blank" rel="noopener noreferrer">
+          {{ icon('github', 'icon icon-sm') }}
+          <span data-i18n="card.code">Code</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</article>
+{%- endmacro %}

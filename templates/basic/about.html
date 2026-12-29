@@ -1,38 +1,63 @@
 {% extends 'basic/base.html' %}
-{% block title %}About | Jian Yang{% endblock %}
-{% block style %}
-<style>
-    .entry-content img {
-        width: 20%;
-    }
-</style>
+{% from 'partials/icons.html' import icon %}
+
+{% block title %}About | {{ profile.name }}{% endblock %}
+{% block meta_description %}About {{ profile.name }} (@{{ profile.handle }}) — {{ profile.bio }}{% endblock %}
+
+{% block header_breadcrumb %}
+<span class="brand-sep">/</span>
+<span class="brand-crumb">about</span>
 {% endblock %}
+
 {% block main_body %}
-    <div class="content-body">
-        <div class="container">
-            <div class="row">
-                <main class="col-md-12">
-                    <h1 class="page-title">About Me</h1>
-                    <article class="post">
-                        <div class="entry-content clearfix">
-                            <figure class="img-responsive-center">
-                                <img class="img-responsive" src="{{ url('/static/img/profile.jpg') }}" alt="Developer Image">
-                            </figure>
-                            <p>Jian is a programmer, developer and student. He currently focuses on software engineering, especially user-centric. He loves to explore new technologies and adopt them in developing.</p>
-                            <p>Jian is also a fan of sports, including basketball, running, etc. He enjoys making new friends and sharing with others.</p>
-                            <p>For more about his experiences, please refer to his <a href="https://docs.google.com/document/d/1h1BR7kiWZKRJkI8oJBvRX2ZBZkB6M-hRixL1Wf1YszA/edit?usp=sharing" class="underline-a">Resume.</a></p>
-                            <div class="height-40px"></div>
-                            <h2 class="title text-center">Social</h2>
-                            <ul class="social">
-                                <li class="email" title="yangjufo@gmail.com"><a href="mailto:yangjufo@gmail.com" target="_top"><span class="ion-email"></span></a></li>
-                                <li class="github" title="https://github.com/yangjufo"><a href="https://github.com/yangjufo"><span class="ion-social-github"></span></a></li>
-                                <li class="linkedin" title="https://www.linkedin.com/in/jianyang995"><a href="https://www.linkedin.com/in/jianyang995/"><span class="ion-social-linkedin"></span></a></li>
-                                <li class="facebook" title="https://www.facebook.com/yangjufo"><a href="https://www.facebook.com/yangjufo"><span class="ion-social-facebook"></span></a></li>
-                            </ul>
-                        </div>
-                    </article>
-                </main>
-            </div>
-        </div>
+<div class="studio-layout">
+  {% include 'partials/profile_sidebar.html' %}
+
+  <section class="glass-panel">
+    <div class="panel-bar">
+      <span>@{{ profile.handle }} · PROFILE &amp; FOCUS</span>
+      {% if profile.resume %}
+      <a class="btn btn-sm btn-primary" href="{{ profile.resume }}" target="_blank" rel="noopener noreferrer">
+        {{ icon('external', 'icon icon-sm') }}
+        <span data-i18n="about.resume">Full Resume</span>
+      </a>
+      {% endif %}
     </div>
+
+    <div class="markdown-body">
+      <h1 style="margin-top:0;font-size:30px;">Hi, I'm {{ profile.name }}</h1>
+      <p style="color:var(--fg-muted);" data-en="{{ profile.bio }}" data-zh="{{ profile.bio_zh }}">{{ profile.bio }}</p>
+
+      <h2 data-i18n="about.focus">Engineering Focus</h2>
+      {% if profile.focus_areas %}
+      <div class="focus-grid">
+        {% for area in profile.focus_areas %}
+        <div class="focus-card">
+          <h3 data-en="{{ area.title }}" data-zh="{{ area.title_zh }}">{{ area.title }}</h3>
+          <p data-en="{{ area.description }}" data-zh="{{ area.description_zh }}">{{ area.description }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if pinned_projects %}
+      <h2 data-i18n="about.featured">Highlighted Builds</h2>
+      <ul>
+        {% for p in pinned_projects %}
+        <li>
+          <strong><a href="{{ p.url }}" data-en="{{ p.title }}" data-zh="{{ p.title_zh }}">{{ p.title }}</a></strong>
+          <span class="meta-mono" style="color:var(--fg-subtle);">({{ p.language }}{% if p.stars > 0 %} · ★ {{ p.stars }}{% endif %})</span>
+          — <span style="color:var(--fg-muted);" data-en="{{ p.excerpt }}" data-zh="{{ p.excerpt_zh }}">{{ p.excerpt }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if profile.interests and profile.interests.en %}
+      <h2 data-i18n="about.beyond">Beyond Code</h2>
+      <p style="color:var(--fg-muted);" data-en="{{ profile.interests.en }}" data-zh="{{ profile.interests.zh }}">{{ profile.interests.en }}</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
 {% endblock %}

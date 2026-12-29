@@ -1,104 +1,145 @@
+{% from 'partials/icons.html' import icon %}
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark" data-lang="en">
 <head>
-    <title>{% block title %}Jian Yang{% endblock %}</title>
-    {% block style %}{% endblock %}
-    <!-- meta -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ profile.name }} — Projects{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ profile.name }} — Selected software engineering projects across systems, databases, data visualization, and developer tools.{% endblock %}">
+  <link rel="icon" href="{{ url('/static/favicon/favicon.ico') }}">
+  <link rel="apple-touch-icon" href="{{ url('/static/favicon/apple-touch-icon.png') }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ profile.name }}'s Feed" href="{{ url('/rss.xml') }}">
 
-    <!-- favicon -->
-    <link rel="shortcut icon" type="image/png" href="{{ url('/static/favicon/favicon.ico') }}" />
+  <!-- Typography: Space Grotesk + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- css -->
-    <link rel="stylesheet" type="text/css" href="{{ url('/static/basic/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
-    <link rel="stylesheet" type="text/css" href="{{ url('/static/myblog/css/pace.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url('/static/basic/css/custom.css') }}">
-    <link rel="stylesheet" href="{{ url('/static/myblog/css/highlights/github.css') }}">
+  <!-- Zero-FOUC Dark-First theme & language initializer -->
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("site-theme-v3");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+        var lang = localStorage.getItem("site-lang");
+        if (lang === "zh") {
+          document.documentElement.setAttribute("data-lang", "zh");
+          document.documentElement.setAttribute("lang", "zh-CN");
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-    <!-- js -->
-    <script src="{{ url('/static/basic/js/jquery-2.1.3.min.js') }}"></script>
-    <script src="{{ url('/static/basic/js/bootstrap.min.js') }}"></script>
-    <script src="{{ url('/static/myblog/js/pace.min.js') }}"></script>
-    <script src="{{ url('/static/myblog/js/modernizr.custom.js') }}"></script>
+  <link rel="stylesheet" href="{{ url('/static/css/style.css') }}">
+  {% block head_extra %}{% endblock %}
 </head>
-
 <body>
+  <header class="dock-wrapper">
+    <div class="floating-dock">
+      <div class="brand-group">
+        <a class="brand-link" href="{{ url('/') }}">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">{{ profile.name }}</span>
+        </a>
+        {% block header_breadcrumb %}{% endblock %}
+      </div>
+
+      {% block dock_center %}
+      <nav class="mode-capsule" aria-label="Return to showcase">
+        <a class="mode-btn" href="{{ url('/') }}">
+          <span>←</span>
+          <span data-i18n="dock.back">Showcase</span>
+        </a>
+      </nav>
+      {% endblock %}
+
+      <div class="dock-actions">
+        <button type="button" class="icon-btn" id="cmd-open-btn" title="Quick search (/)" aria-label="Search">
+          {{ icon('search', 'icon icon-sm') }}
+          <kbd class="kbd">/</kbd>
+        </button>
+
+        <button type="button" class="icon-btn meta-mono" id="lang-toggle" title="Switch language / 切换语言">
+          中文
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle" title="Toggle theme / 切换深浅色" aria-label="Toggle color theme">
+          {{ icon('sun', 'icon icon-sm theme-icon-sun') }}
+          {{ icon('moon', 'icon icon-sm theme-icon-moon') }}
+        </button>
+
+        <a
+          class="dock-avatar-link"
+          href="{{ url('/about/') }}"
+          title="About {{ profile.name }}"
+          aria-label="About {{ profile.name }}"
+        >
+          <img class="dock-avatar-img" src="{{ profile.avatar_url }}" alt="{{ profile.name }}" width="30" height="30">
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
     <div class="container">
-        <header id="site-header">
-            <div class="row">
-                <div class="col-md-4 col-sm-5 col-xs-8">
-                    <div class="logo">
-                        <h1 class="logo-h1"><a href="{{ url('/') }}"><b>Jian</b> Yang</a></h1>
-                        <h4 class="logo-h4">A man who is always on the way.</h4>
-                    </div>
-                </div><!-- col-md-4 -->
-                <div class="col-md-8 col-sm-7 col-xs-4">
-                    <nav class="main-nav" role="navigation">
-                        <div class="navbar-header">
-                            <button type="button" id="trigger-overlay" class="navbar-toggle">
-                                <span class="ion-navicon"></span>
-                            </button>
-                        </div>
-
-                        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-                            <ul class="nav navbar-nav navbar-right">
-                                <li class="cl-effect-11"><a href="{{ url('/') }}" data-hover="Home">Home</a></li>
-                                <li class="cl-effect-11"><a href="{{ url('/blog/') }}" data-hover="Blog">Blog</a></li>
-                                <li class="cl-effect-11"><a href="{{ url('/projects/') }}" data-hover="Projects">Projects</a></li>
-                                <li class="cl-effect-11"><a href="{{ url('/about/') }}" data-hover="About">About</a></li>
-                            </ul>
-                            <div id="search-form-full" class="search-form-full">
-                                <form role="search" method="get" id="searchform" action="{{ url('/search/') }}">
-                                    <input type="search" name="q" placeholder="Search" required>
-                                    <button type="submit"><span class="ion-ios-search-strong"></span></button>
-                                </form>
-                            </div>
-                        </div><!-- /.navbar-collapse -->
-                    </nav>
-                </div><!-- col-md-8 -->
-            </div>
-        </header>
+      {% block main_body %}{% endblock %}
     </div>
+  </main>
 
-    {% block main_body %}{% endblock %}
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        &copy; 2018–{{ current_year }} {{ profile.name }} ·
+        <span data-i18n="footer.note">Markdown &amp; Python SSG · Deployed on GitHub Pages</span>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url('/') }}" data-i18n="dock.back">Showcase</a>
+        <a href="{{ url('/about/') }}" data-en="About" data-zh="关于">About</a>
+        {% if profile.github %}
+        <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
 
-    <footer id="site-footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <p class="copyright">&copy; 2018-{{ current_year }} Jian Yang All rights reserved</p>
-                </div>
-            </div>
+  <!-- Global Quick Search Command Palette ('/' or Cmd/Ctrl + K) -->
+  <div
+    class="cmd-backdrop"
+    id="cmd-backdrop"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Quick search"
+    data-index-url="{{ url('/search-index.json') }}"
+    data-search-url="{{ url('/search/') }}"
+  >
+    <div class="cmd-dialog">
+      <div class="cmd-input-bar">
+        {{ icon('search', 'icon') }}
+        <input
+          type="search"
+          class="cmd-input"
+          id="cmd-input"
+          autocomplete="off"
+          data-i18n-placeholder="search.placeholder"
+          placeholder="Search projects, stack, or keywords..."
+        >
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+      <div class="cmd-footer">
+        <div style="display:inline-flex;gap:12px;">
+          <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> <span data-i18n="search.hint_nav">navigate</span></span>
+          <span><kbd class="kbd">↵</kbd> <span data-i18n="search.hint_open">open</span></span>
         </div>
-    </footer>
-
-    <!-- Mobile Menu -->
-    <div class="overlay overlay-hugeinc">
-        <button type="button" class="overlay-close"><span class="ion-ios-close-empty"></span></button>
-        <nav>
-            <ul>
-                <li><a href="{{ url('/') }}" data-hover="Home">Home</a></li>
-                <li><a href="{{ url('/blog/') }}" data-hover="Blog">Blog</a></li>
-                <li><a href="{{ url('/projects/') }}" data-hover="Projects">Projects</a></li>
-                <li><a href="{{ url('/about/') }}" data-hover="About">About</a></li>
-            </ul>
-            <div id="header-search-box">
-                <a id="search-menu" href="#"><span id="search-icon" class="ion-ios-search-strong"></span></a>
-                <div id="search-form" class="search-form">
-                    <form role="search" method="get" action="{{ url('/search/') }}">
-                        <input type="search" name="q" placeholder="Search" required>
-                        <button type="submit"><span class="ion-ios-search-strong"></span></button>
-                    </form>
-                </div>
-            </div>
-        </nav>
+        <a id="cmd-full-search" href="{{ url('/search/') }}" data-i18n="search.view_all">Full search page</a>
+      </div>
     </div>
+  </div>
 
-    <script src="{{ url('/static/myblog/js/script.js') }}"></script>
-    {% block scripts %}{% endblock %}
+  <script src="{{ url('/static/js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
-
 </html>

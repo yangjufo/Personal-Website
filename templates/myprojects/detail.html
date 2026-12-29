@@ -1,38 +1,185 @@
-{% extends 'myprojects/base.html' %}
-{% block title %}{{ project.title }} | Jian Yang{% endblock %}
-{% block main %}
-<article class="project project-{{ project.slug }}">
-    <header class="entry-header">
-        <h1 class="entry-title">{{ project.title }}</h1>
-        <div class="entry-meta">
-            <span class="project-category"><a href="{{ url('/projects/category/' ~ project.category.slug ~ '/') }}">{{ project.category.name }}</a></span>
-            <span class="project-date"><a href="{{ url('/projects/archives/' ~ project.created_time.year ~ '/') }}"><time class="entry-date" datetime="{{ project.date_iso }}">{{ project.month_name }}, {{ project.created_time.year }}</time></a></span>
-            {% if project.source or project.demo %}
-            <br>
-            {% if project.source %}<span><a class="source-code" href="{{ project.source }}">Source Code</a></span>{% endif %}
-            {% if project.demo %}<span {% if project.source %}style="padding-left: 20px"{% endif %}><a class="demo-link" href="{{ project.demo }}">Demo Link</a></span>{% endif %}
-            {% endif %}
-        </div>
-    </header>
-    <div class="entry-content clearfix">
-        {% if project.tags %}
-        <div class="widget-tag-cloud">
-            <ul>
-                {% for tag in project.tags %}
-                <li><a href="{{ url('/projects/tag/' ~ tag.slug ~ '/') }}">{{ tag.name }}</a></li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        {{ project.body|safe }}
-    </div>
-</article>
+{% extends 'basic/base.html' %}
+{% from 'partials/icons.html' import icon %}
+
+{% block title %}{{ project.title }} | {{ profile.name }}{% endblock %}
+{% block meta_description %}{{ project.excerpt }}{% endblock %}
+
+{% block header_breadcrumb %}
+<span class="brand-sep">/</span>
+<span class="brand-crumb">{{ project.repo_name }}</span>
 {% endblock %}
-{% block toc %}
-{% if project.toc %}
-<div class="widget widget-content">
-    <h3 class="widget-title">Catalog</h3>
-    {{ project.toc|safe }}
+
+{% block main_body %}
+<section class="case-hero">
+  <div class="case-hero-content">
+    <div>
+      <div class="meta-cluster" style="flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <span class="cat-label" data-en="{{ project.category.name }}" data-zh="{{ project.category.name_zh }}">{{ project.category.name }}</span>
+        <span class="badge{% if project.demo %} badge-mint{% else %} badge-cyan{% endif %}" data-en="{{ project.status }}" data-zh="{{ project.status_zh }}">{{ project.status }}</span>
+        <span class="meta-mono" style="color:var(--fg-subtle);" data-en="{{ project.date_month_year }}" data-zh="{{ project.date_zh }}">{{ project.date_month_year }}</span>
+      </div>
+
+      <h1 class="stage-h1" style="font-size:clamp(26px, 3vw, 34px);margin-bottom:12px;" data-en="{{ project.title }}" data-zh="{{ project.title_zh }}">{{ project.title }}</h1>
+      <p style="margin:0;font-size:15px;color:var(--fg-muted);line-height:1.65;" data-en="{{ project.excerpt }}" data-zh="{{ project.excerpt_zh }}">{{ project.excerpt }}</p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      {% if project.demo %}
+      <a class="btn btn-primary" href="{{ project.demo }}" target="_blank" rel="noopener noreferrer">
+        {{ icon('external', 'icon icon-sm') }}
+        <span data-i18n="drawer.live_demo">Live Demo</span>
+      </a>
+      {% elif project.video %}
+      <a class="btn btn-primary" href="{{ project.video }}" target="_blank" rel="noopener noreferrer">
+        {{ icon('play', 'icon icon-sm') }}
+        <span data-i18n="drawer.watch_demo">Watch Demo</span>
+      </a>
+      {% endif %}
+      {% if project.source %}
+      <a class="btn" href="{{ project.source }}" target="_blank" rel="noopener noreferrer">
+        {{ icon('github', 'icon icon-sm') }}
+        <span data-i18n="drawer.view_source">View Source</span>
+        {% if project.stars > 0 %}
+        <span class="mode-counter">★ {{ project.stars }}</span>
+        {% endif %}
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if project.image %}
+  <div class="case-hero-cover">
+    <img src="{{ project.image }}" alt="{{ project.title }}">
+  </div>
+  {% endif %}
+</section>
+
+<div class="detail-grid">
+  <div style="min-width:0;">
+    <article class="glass-panel">
+      <div class="panel-bar">
+        <span>{{ project.repo_name }}</span>
+        <span>{{ project.reading_time }} <span data-i18n="drawer.min_read">min read</span></span>
+      </div>
+
+      {% if project.highlights_bilingual %}
+      <div style="padding:18px 28px;background:var(--accent-subtle);border-bottom:1px solid var(--accent-border);">
+        <h2 class="drawer-highlights-title" data-i18n="drawer.highlights">Key Highlights</h2>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;">
+          {% for h in project.highlights_bilingual %}
+          <li data-en="{{ h.en }}" data-zh="{{ h.zh }}">{{ h.en }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <div class="markdown-body">
+        {{ project.body|safe }}
+      </div>
+    </article>
+
+    {% if prev_project or next_project %}
+    <nav class="prev-next-nav" aria-label="Adjacent projects">
+      <div>
+        {% if prev_project %}
+        <a class="prev-next-card" href="{{ prev_project.url }}">
+          <span class="meta-mono" style="color:var(--fg-subtle);" data-i18n="detail.prev">Previous</span>
+          <strong style="font-family:var(--font-display);font-size:15px;color:var(--fg-default);" data-en="{{ prev_project.title }}" data-zh="{{ prev_project.title_zh }}">{{ prev_project.title }}</strong>
+        </a>
+        {% endif %}
+      </div>
+      <div>
+        {% if next_project %}
+        <a class="prev-next-card is-next" href="{{ next_project.url }}">
+          <span class="meta-mono" style="color:var(--fg-subtle);" data-i18n="detail.next">Next</span>
+          <strong style="font-family:var(--font-display);font-size:15px;color:var(--fg-default);" data-en="{{ next_project.title }}" data-zh="{{ next_project.title_zh }}">{{ next_project.title }}</strong>
+        </a>
+        {% endif %}
+      </div>
+    </nav>
+    {% endif %}
+  </div>
+
+  <aside class="side-stack" aria-label="Project specifications">
+    <div class="side-card">
+      <h2 class="side-label" data-i18n="drawer.specs">Specifications</h2>
+      <ul class="kv-list">
+        {% if project.demo %}
+        <li>
+          {{ icon('link', 'icon icon-sm') }}
+          <a href="{{ project.demo }}" target="_blank" rel="noopener noreferrer" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ project.demo|replace('https://', '')|replace('http://', '') }}</a>
+        </li>
+        {% endif %}
+        <li>
+          {{ icon('calendar', 'icon icon-sm') }}
+          <span><span data-i18n="drawer.created">Created</span>: <strong class="meta-mono" style="color:var(--fg-default);" data-en="{{ project.date_month_year }}" data-zh="{{ project.date_zh }}">{{ project.date_month_year }}</strong></span>
+        </li>
+        {% if project.updated_iso != project.date_iso %}
+        <li>
+          {{ icon('clock', 'icon icon-sm') }}
+          <span><span data-i18n="drawer.updated">Updated</span>: <strong class="meta-mono" style="color:var(--fg-default);" data-en="{{ project.updated_display }}" data-zh="{{ project.updated_zh }}">{{ project.updated_display }}</strong></span>
+        </li>
+        {% endif %}
+        {% if project.stars > 0 %}
+        <li>{{ icon('star', 'icon icon-sm') }} <span><strong class="meta-mono" style="color:var(--fg-default);">{{ project.stars }}</strong> stars</span></li>
+        {% endif %}
+        {% if project.forks > 0 %}
+        <li>{{ icon('fork', 'icon icon-sm') }} <span><strong class="meta-mono" style="color:var(--fg-default);">{{ project.forks }}</strong> forks</span></li>
+        {% endif %}
+      </ul>
+
+      {% if project.tags %}
+      <div class="topic-row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-muted);">
+        {% for tag in project.tags %}
+        <span class="topic-chip">{{ tag.name }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if project.languages %}
+    <div class="side-card">
+      <h2 class="side-label" data-i18n="drawer.languages">Languages</h2>
+      <div class="lang-bar">
+        {% for lang in project.languages %}
+        <span class="lang-bar-segment" style="width: {{ lang.percent }}%; background-color: {{ lang.color }};" title="{{ lang.name }} {{ lang.percent }}%"></span>
+        {% endfor %}
+      </div>
+      <ul class="lang-legend">
+        {% for lang in project.languages %}
+        <li>
+          <span class="lang-dot" style="background-color: {{ lang.color }};"></span>
+          <strong>{{ lang.name }}</strong>
+          <span class="meta-mono">{{ lang.percent }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if project.toc %}
+    <div class="side-card">
+      <h2 class="side-label" data-i18n="detail.toc">On This Page</h2>
+      <nav class="toc-nav">{{ project.toc|safe }}</nav>
+    </div>
+    {% endif %}
+
+    {% if related_projects %}
+    <div class="side-card">
+      <h2 class="side-label" data-i18n="detail.related">More Projects</h2>
+      <ul class="kv-list" style="gap:11px;">
+        {% for rel in related_projects %}
+        <li style="flex-direction:column;align-items:flex-start;gap:3px;">
+          <a href="{{ rel.url }}" style="font-family:var(--font-display);font-weight:600;color:var(--fg-default);" data-en="{{ rel.title }}" data-zh="{{ rel.title_zh }}">{{ rel.title }}</a>
+          <div class="meta-cluster" style="font-size:11.5px;">
+            <span class="meta-item"><span class="lang-dot" style="background:{{ rel.language_color }};"></span>{{ rel.language }}</span>
+            {% if rel.stars > 0 %}<span class="meta-mono">★ {{ rel.stars }}</span>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </aside>
 </div>
-{% endif %}
 {% endblock %}

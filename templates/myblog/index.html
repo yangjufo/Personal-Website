@@ -1,48 +1,33 @@
-{% extends 'myblog/base.html' %}
+{% extends 'basic/base.html' %}
+
 {% block title %}{{ title }}{% endblock %}
-{% block main %}
-{% for post in post_list %}
-<article class="post post-{{ post.slug }}">
-    <header class="entry-header">
-        <h1 class="entry-title">
-            <a href="{{ post.url }}">{{ post.title }}</a>
-        </h1>
-        <div class="entry-meta">
-            <span class="post-category"><a href="{{ url('/blog/category/' ~ post.category.slug ~ '/') }}">{{ post.category.name }}</a></span>
-            <span class="post-date"><a href="{{ url('/blog/archives/' ~ post.created_time.year ~ '/' ~ post.created_time.month ~ '/') }}"><time class="entry-date" datetime="{{ post.date_iso }}">{{ post.date_display }}</time></a></span>
-        </div>
-    </header>
-    <div class="entry-content clearfix">
-        <p>{{ post.excerpt }}</p>
-        <div class="read-more cl-effect-14">
-            <a href="{{ post.url }}" class="more-link">Read more <span class="meta-nav">→</span></a>
-        </div>
+
+{% block header_breadcrumb %}
+<span class="brand-sep">/</span>
+<span class="brand-crumb">notes</span>
+{% endblock %}
+
+{% block main_body %}
+<div class="stage-stack" style="gap:20px;max-width:860px;margin:0 auto;">
+  <div class="stage-bar" style="margin-bottom:0;">
+    <div>
+      <p class="stage-eyebrow">ARCHIVE</p>
+      <h1 class="stage-h1" style="font-size:30px;">Notes</h1>
     </div>
-</article>
-{% else %}
-<div class="no-post">No posted articles!</div>
-{% endfor %}
-{% if pagination.is_paginated %}
-<div class="pagination">
-    {% if pagination.first %}
-    <a href="{{ pagination.first_url }}">1</a>
-    {% endif %}
-    {% if pagination.left %}
-        {% if pagination.left_has_more %}<span>...</span>{% endif %}
-        {% for item in pagination.left %}
-        <a href="{{ item.url }}">{{ item.num }}</a>
-        {% endfor %}
-    {% endif %}
-    <a href="{{ pagination.current_url }}" style="color: red">{{ pagination.current_page }}</a>
-    {% if pagination.right %}
-        {% for item in pagination.right %}
-        <a href="{{ item.url }}">{{ item.num }}</a>
-        {% endfor %}
-        {% if pagination.right_has_more %}<span>...</span>{% endif %}
-    {% endif %}
-    {% if pagination.last %}
-    <a href="{{ pagination.last_url }}">{{ pagination.total_pages }}</a>
-    {% endif %}
+    <a class="btn btn-sm" href="{{ url('/rss.xml') }}">RSS Feed</a>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    {% for post in post_list %}
+    <a class="tl-float-card" href="{{ post.url }}" style="color:inherit;display:block;">
+      <div class="meta-cluster" style="margin-bottom:8px;">
+        <span class="badge badge-cyan">{{ post.category.name }}</span>
+        <span class="meta-mono" style="color:var(--fg-subtle);">{{ post.date_display }}</span>
+      </div>
+      <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:20px;">{{ post.title }}</h2>
+      <p style="margin:0;color:var(--fg-muted);font-size:14px;">{{ post.excerpt }}</p>
+    </a>
+    {% endfor %}
+  </div>
 </div>
-{% endif %}
 {% endblock %}

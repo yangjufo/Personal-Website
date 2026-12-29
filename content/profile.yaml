@@ -1,0 +1,36 @@
+name: Jian Yang
+handle: yangjufo
+avatar: /static/img/profile.jpg
+status: Always on the way
+status_zh: 持续探索，步履不停
+role: Software Engineer & Builder
+role_zh: 软件工程师 · 全栈与系统开发者
+bio: Building user-centric software, databases, data visualizations, and developer tools. Always exploring new technologies and turning ideas into clean, practical systems.
+bio_zh: 专注于以用户为中心的软件工程、数据库系统、数据可视化与效率工具开发。热爱探索新技术，并把想法打磨为实用且优雅的产品。
+location: Bay Area, USA
+location_zh: 美国 · 旧金山湾区
+website: https://www.jianyang995.com
+website_label: jianyang995.com
+email: yangjufo@gmail.com
+github: https://github.com/yangjufo
+linkedin: https://www.linkedin.com/in/jianyang995/
+facebook: https://www.facebook.com/yangjufo
+resume: https://docs.google.com/document/d/1h1BR7kiWZKRJkI8oJBvRX2ZBZkB6M-hRixL1Wf1YszA/edit?usp=sharing
+
+focus_areas:
+  - title: Systems & Databases
+    title_zh: 系统与数据库内核
+    description: Learned index structures, B+ Tree storage engines, SQL query pipelines, and compiler fundamentals.
+    description_zh: 深入探索学习型索引结构、B+ 树存储引擎、SQL 解析与编译原理。
+  - title: Interactive Web & Data Viz
+    title_zh: Web 应用与数据可视化
+    description: D3.js visual analytics, lightweight static architectures, and responsive human-centered interfaces.
+    description_zh: 擅长 D3.js 交互式数据分析、轻量级静态站点架构与高可读性界面设计。
+  - title: Practical Developer Tools
+    title_zh: 实用效率工具
+    description: Cross-platform desktop utilities, automated crawlers, mobile web tools, and reproducible CI/CD pipelines.
+    description_zh: 构建跨平台数据处理工具、自动化采集系统、移动端工具及自动化发布流水线。
+
+interests:
+  en: Beyond software engineering, I enjoy basketball, running, making new friends, and sharing ideas with the community.
+  zh: 在代码之外，我热爱篮球、跑步等运动，也喜欢结识新朋友、交流想法与分享经验。
