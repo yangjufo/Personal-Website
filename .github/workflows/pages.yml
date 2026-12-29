@@ -2,7 +2,7 @@ name: Build and Deploy to GitHub Pages
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, demos-dist]
   pull_request:
     branches: [master, main]
   workflow_dispatch:
@@ -20,8 +20,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout site source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name == 'demos-dist' && 'master' || github.ref }}
+
+      - name: Checkout synced static demos (demos-dist branch)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: demos-dist
+          path: _demos_dist
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -38,10 +47,11 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      - name: Build static site
+      - name: Build static site with synced demos
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          DEMOS_DIR: _demos_dist/demos
         run: python build.py
 
       - name: Upload Pages artifact

@@ -18,7 +18,7 @@ tags:
   - Python
   - GitHub Pages
 pinned: true
-position: 2
+position: 5
 stars: 13
 forks: 5
 status: Live Demo

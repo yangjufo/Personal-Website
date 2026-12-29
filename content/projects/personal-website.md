@@ -17,7 +17,7 @@ tags:
   - Markdown
   - GitHub Pages
 pinned: true
-position: 3
+position: 6
 stars: 2
 forks: 0
 status: Live Demo

@@ -7,3 +7,4 @@ venv/
 .venv/
 .env
 dist/
+_demos_dist/

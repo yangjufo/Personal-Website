@@ -87,6 +87,7 @@ LANGUAGE_COLORS = {
     "Go": "#00ADD8",
     "Rust": "#dea584",
     "SQL": "#e38c00",
+    "Kotlin": "#F18E33",
     "D3.js": "#f9a03c",
     "Markdown": "#0969da",
     "Other": "#656d76",
@@ -311,7 +312,8 @@ def load_markdown_items(directory: Path, kind: str) -> list[dict[str, Any]]:
             item["position"] = int(meta.get("position", 99))
             item["pinned"] = bool(meta.get("pinned", False))
             item["source"] = str(meta.get("source") or "").strip()
-            item["demo"] = str(meta.get("demo") or "").strip()
+            raw_demo = str(meta.get("demo") or "").strip()
+            item["demo"] = url_for(raw_demo) if raw_demo else ""
             item["video"] = str(meta.get("video") or "").strip()
             item["stars"] = int(meta.get("stars", 0) or 0)
             item["forks"] = int(meta.get("forks", 0) or 0)
@@ -1015,9 +1017,25 @@ def build() -> None:
     write_page("all/rss/index.xml", rss_xml)
     write_page("rss.xml", rss_xml)
 
+    # 8. Optional synced static demos (e.g. from the demos-dist branch in CI or local preview)
+    demos_copied = 0
+    demos_dir_env = os.environ.get("DEMOS_DIR", "").strip()
+    if demos_dir_env:
+        demos_src = Path(demos_dir_env)
+        if demos_src.is_dir():
+            demos_dst = DIST_DIR / "demos"
+            demos_dst.mkdir(parents=True, exist_ok=True)
+            for child in sorted(demos_src.iterdir()):
+                if child.is_dir() and not child.name.startswith("."):
+                    target = demos_dst / child.name
+                    if target.exists():
+                        shutil.rmtree(target)
+                    shutil.copytree(child, target)
+                    demos_copied += 1
+
     print(
         f"Built {len(projects)} project(s), {len(posts)} post(s), "
-        f"and {timeline_data['timeline_total']} timeline event(s) into {DIST_DIR}"
+        f"{timeline_data['timeline_total']} timeline event(s), and {demos_copied} demo(s) into {DIST_DIR}"
     )
 
 
